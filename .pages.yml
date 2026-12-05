@@ -166,6 +166,10 @@ content:
                 label: Final WhatsApp CTA Enabled
                 type: boolean
                 required: false
+              - name: resale
+                label: Phase 2 Resale Service Enabled
+                type: boolean
+                required: false
               - name: phase1
                 label: Phase 1 Secondary Project Enabled
                 type: boolean
@@ -838,8 +842,66 @@ content:
             operations:
               delete: false
               rename: false
+          - name: homepage_resale
+            label: 13 - Phase 2 Resale Service
+            type: file
+            path: src/content/homepage/resale.json
+            format: json
+            description: Buyer and seller resale copy shown in the dedicated homepage section.
+            fields:
+              - name: eyebrow
+                label: Section Label
+                type: string
+              - name: heading
+                label: Section Heading
+                type: string
+              - name: text
+                label: Introduction
+                type: text
+              - name: buyerHeading
+                label: Buyer Card Heading
+                type: string
+              - name: buyerText
+                label: Buyer Card Description
+                type: text
+              - name: buyerCta
+                label: Buyer WhatsApp Button
+                type: string
+              - name: buyerMessage
+                label: Buyer WhatsApp Message
+                type: text
+              - name: sellerHeading
+                label: Seller Card Heading
+                type: string
+              - name: sellerText
+                label: Seller Card Description
+                type: text
+              - name: sellerCta
+                label: Seller WhatsApp Button
+                type: string
+              - name: sellerMessage
+                label: Seller WhatsApp Message
+                type: text
+              - name: marketNote
+                label: Resale Availability and Pricing
+                type: text
+              - name: verificationNote
+                label: Verification and Transfer Note
+                type: text
+              - name: serviceNote
+                label: Independent Service Disclosure
+                type: text
+              - name: detailHref
+                label: Resale Guide Link
+                type: string
+              - name: detailLabel
+                label: Resale Guide Link Label
+                type: string
+            operations:
+              delete: false
+              rename: false
           - name: homepage_guides
-            label: 13 - Buyer Guides
+            label: 14 - Buyer Guides
             type: file
             path: src/content/homepage/buyer-guides.json
             format: json
@@ -877,7 +939,7 @@ content:
               delete: false
               rename: false
           - name: homepage_contact
-            label: 14 - Final WhatsApp CTA
+            label: 15 - Final WhatsApp CTA
             type: file
             path: src/content/homepage/contact.json
             format: json
@@ -1380,6 +1442,22 @@ content:
         label: Secondary Button Label
         type: string
         required: true
+      - name: primaryWhatsappQuery
+        label: Primary CTA WhatsApp Message
+        type: text
+        required: false
+      - name: secondaryWhatsappQuery
+        label: Secondary CTA WhatsApp Message
+        type: text
+        required: false
+      - name: primaryEvent
+        label: Primary CTA Analytics Event
+        type: string
+        required: false
+      - name: secondaryEvent
+        label: Secondary CTA Analytics Event
+        type: string
+        required: false
       - name: ctaEyebrow
         label: Bottom CTA Eyebrow
         type: string

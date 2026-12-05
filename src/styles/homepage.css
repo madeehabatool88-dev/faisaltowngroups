@@ -867,3 +867,62 @@ html { scroll-behavior: smooth; }
 .hp-ring-road .hp-ring-road-note { font-size: 13px; color: var(--hp-muted); margin-top: 14px; }
 @media (max-width: 980px) { .hp-ring-road-grid { grid-template-columns: 1fr; gap: 30px; } }
 @media (max-width: 430px) { .hp-ring-road-table th, .hp-ring-road-table td { padding: 14px 12px; } }
+
+
+/* ============ PHASE 2 RESALE SERVICE ============ */
+.hp-resale .hp-heading { margin-bottom: 24px; }
+.hp-resale-context {
+  max-width: 900px;
+  padding: 16px 20px;
+  border-left: 3px solid var(--hp-gold);
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--hp-muted);
+  border-radius: 0 10px 10px 0;
+}
+.hp-resale-context p, .hp-resale-note { font-size: 14px; line-height: 1.65; }
+.hp-resale-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 24px;
+}
+.hp-resale-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 28px;
+  background: #fff;
+  border: 1px solid var(--hp-line);
+  border-radius: 14px;
+}
+.hp-resale-card .hp-resale-label {
+  margin-bottom: 12px;
+  color: var(--hp-gold-dark);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.hp-resale-card h3 { margin-bottom: 12px; font-size: 24px; line-height: 1.2; }
+.hp-resale-card > p:not(.hp-resale-label) {
+  flex: 1;
+  margin-bottom: 20px;
+  color: var(--hp-muted);
+  font-size: 15px;
+}
+.hp-resale-card .hp-button { margin-top: auto; }
+.hp-resale-note {
+  max-width: 960px;
+  margin-top: 18px;
+  color: var(--hp-muted);
+}
+.hp-resale .hp-text-link { margin-top: 14px; }
+@media (max-width: 768px) {
+  .hp-resale-grid { grid-template-columns: 1fr; gap: 14px; margin-top: 18px; }
+  .hp-resale-context { padding: 14px 16px; }
+  .hp-resale-card { padding: 22px 20px; }
+  .hp-resale-card h3 { font-size: 22px; }
+  .hp-resale-card .hp-button { width: 100%; }
+  .hp-resale-note { font-size: 13.5px; }
+}
