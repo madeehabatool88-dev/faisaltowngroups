@@ -15,5 +15,6 @@
   "buyerGuides": true,
   "finalCta": true,
   "phase1": true,
-  "ringRoad": true
+  "ringRoad": true,
+  "resale": true
 }
