@@ -39,6 +39,10 @@ export type LandingPage = {
   ctaText?: string;
   primaryCta: string;
   secondaryCta: string;
+  primaryWhatsappQuery?: string;
+  secondaryWhatsappQuery?: string;
+  primaryEvent?: string;
+  secondaryEvent?: string;
   updated: string;
   reviewed: string;
   highlights: Array<{ label: string; value: string }>;
