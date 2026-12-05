@@ -939,7 +939,7 @@ content:
               delete: false
               rename: false
           - name: homepage_contact
-            label: 14 - Final WhatsApp CTA
+            label: 15 - Final WhatsApp CTA
             type: file
             path: src/content/homepage/contact.json
             format: json
