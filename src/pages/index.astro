@@ -11,6 +11,7 @@ import RingRoad from "../components/home/RingRoad.astro";
 import Prices from "../components/home/Prices.astro";
 import Budgets from "../components/home/Budgets.astro";
 import Sectors from "../components/home/Sectors.astro";
+import ResaleService from "../components/home/ResaleService.astro";
 import Development from "../components/home/Development.astro";
 import MasterPlan from "../components/home/MasterPlan.astro";
 import BuyerSupport from "../components/home/BuyerSupport.astro";
@@ -22,6 +23,7 @@ import Phase1 from "../components/home/Phase1.astro";
 import FinalCta from "../components/home/FinalCta.astro";
 import StickyBar from "../components/home/StickyBar.astro";
 import { hero, phase2, phase1, contact } from "../data/homepage";
+import resale from "../content/homepage/resale.json";
 import {
   controls as c,
   trust,
@@ -190,6 +192,8 @@ const sticky = site.stickyCallEnabled || site.stickyWhatsAppEnabled;
     {c.budgets && (
       <Budgets budgets={budgets} rows={budgetRows} />
     )}
+
+    {c.resale && <ResaleService resale={resale} />}
 
     {c.development && (
       <Development development={phase2.development} />
