@@ -19,7 +19,10 @@ const {
   compactHero = false,
   primaryLabel = "Check Current Options",
   primaryMessage = `Inquiry from page: ${heading}`,
-  secondaryLabel = "Ask Price on WhatsApp"
+  secondaryLabel = "Ask Price on WhatsApp",
+  secondaryMessage = `${secondaryLabel}: ${heading}`,
+  primaryEvent,
+  secondaryEvent
 } = Astro.props;
 const backgroundSource = heroBackgroundImage === undefined ? "/assets/faisal-town-ii/hero-masterplan-preview.webp" : heroBackgroundImage;
 const backgroundMedia = (media.images as Record<string, {variants: {src: string; width: number}[]}>)[backgroundSource];
@@ -42,8 +45,8 @@ const backgroundPreview = backgroundMedia?.variants.find(v => v.width === 960)?.
         <h1>{heading}</h1>
         <p>{subheading}</p>
         <div class="hero-actions">
-          <a class="btn primary" data-cta-location="content-hero" href={whatsappLink(primaryMessage)}>{primaryLabel}</a>
-          <a class="btn outline" data-cta-location="content-hero" href={whatsappLink(`${secondaryLabel}: ${heading}`)}>{secondaryLabel}</a>
+          <a class="btn primary" data-event={primaryEvent} data-cta-label={primaryLabel} data-cta-location="content-hero" href={whatsappLink(primaryMessage)}>{primaryLabel}</a>
+          <a class="btn outline" data-event={secondaryEvent} data-cta-label={secondaryLabel} data-cta-location="content-hero" href={whatsappLink(secondaryMessage)}>{secondaryLabel}</a>
         </div>
       </div>
     </section>
