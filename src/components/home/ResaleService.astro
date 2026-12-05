@@ -1,0 +1,54 @@
+---
+import Cta from "../HomeCta.astro";
+
+const { resale } = Astro.props;
+---
+
+<section
+  class="hp-section hp-tint hp-resale"
+  id="phase-2-resale"
+  data-home-section="resale"
+  data-project-phase="phase_2"
+>
+  <div class="hp-wrap">
+    <div class="hp-heading">
+      <p class="hp-kicker">{resale.eyebrow}</p>
+      <h2>{resale.heading}</h2>
+      <p>{resale.text}</p>
+    </div>
+
+    <div class="hp-resale-context">
+      <p>{resale.marketNote}</p>
+    </div>
+
+    <div class="hp-resale-grid">
+      <article class="hp-resale-card">
+        <p class="hp-resale-label">For buyers</p>
+        <h3>{resale.buyerHeading}</h3>
+        <p>{resale.buyerText}</p>
+        <Cta
+          label={resale.buyerCta}
+          query={resale.buyerMessage}
+          section="resale_buyer"
+          event="resale_buyer"
+        />
+      </article>
+
+      <article class="hp-resale-card">
+        <p class="hp-resale-label">For existing owners</p>
+        <h3>{resale.sellerHeading}</h3>
+        <p>{resale.sellerText}</p>
+        <Cta
+          label={resale.sellerCta}
+          query={resale.sellerMessage}
+          section="resale_seller"
+          event="resale_seller"
+        />
+      </article>
+    </div>
+
+    <p class="hp-resale-note">{resale.verificationNote}</p>
+    <p class="hp-resale-note">{resale.serviceNote}</p>
+    <a class="hp-text-link" href={resale.detailHref}>{resale.detailLabel}</a>
+  </div>
+</section>
