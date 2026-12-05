@@ -1700,7 +1700,6 @@ content:
     label: Editing Guide
     type: file
     path: docs/guides/CONTENT-EDITING-GUIDE.md
-    format: markdown
     operations:
       delete: false
       rename: false
