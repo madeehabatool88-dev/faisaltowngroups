@@ -29,6 +29,7 @@ const { resale } = Astro.props;
         <Cta
           label={resale.buyerCta}
           query={resale.buyerMessage}
+          whatsappPhone={resale.whatsappPhone}
           section="resale_buyer"
           event="resale_buyer"
         />
@@ -41,6 +42,7 @@ const { resale } = Astro.props;
         <Cta
           label={resale.sellerCta}
           query={resale.sellerMessage}
+          whatsappPhone={resale.whatsappPhone}
           section="resale_seller"
           event="resale_seller"
         />
