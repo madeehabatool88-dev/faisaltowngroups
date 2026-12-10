@@ -11,10 +11,11 @@ const {
   sector,
   plot,
   budget,
+  whatsappPhone,
 } = Astro.props;
 const destination =
   type === "whatsapp"
-    ? whatsappLink(query || site.defaultWhatsAppMessage)
+    ? whatsappLink(query || site.defaultWhatsAppMessage, whatsappPhone)
     : type === "call"
       ? `tel:${site.phoneDial}`
       : href;
