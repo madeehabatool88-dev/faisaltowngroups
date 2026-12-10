@@ -867,6 +867,10 @@ content:
               - name: buyerCta
                 label: Buyer WhatsApp Button
                 type: string
+              - name: whatsappPhone
+                label: Resale WhatsApp Number
+                type: string
+                required: false
               - name: buyerMessage
                 label: Buyer WhatsApp Message
                 type: text
