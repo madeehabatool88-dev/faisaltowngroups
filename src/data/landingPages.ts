@@ -41,6 +41,7 @@ export type LandingPage = {
   secondaryCta: string;
   primaryWhatsappQuery?: string;
   secondaryWhatsappQuery?: string;
+  whatsappPhone?: string;
   primaryEvent?: string;
   secondaryEvent?: string;
   updated: string;
