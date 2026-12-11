@@ -46,14 +46,14 @@ const { sectors, heading, labels, featuredHref } = Astro.props;
           </p>
 
           <Cta
-            label={labels.sectorAvailability}
+            label={`Check ${row.title.split("/")[0].trim()} Availability`}
             query={row.query}
             section="sectors"
             sector={row.title}
           />
 
           <Cta
-            label={labels.sectorDetails}
+            label={`View ${row.title.split("/")[0].trim()} Map & Rates`}
             href={row.href}
             section="sectors"
             secondary
