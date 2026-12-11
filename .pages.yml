@@ -1454,6 +1454,11 @@ content:
         label: Secondary CTA WhatsApp Message
         type: text
         required: false
+      - name: whatsappPhone
+        label: Page WhatsApp Number
+        type: string
+        required: false
+        description: Optional international-format number override for all page WhatsApp CTAs.
       - name: primaryEvent
         label: Primary CTA Analytics Event
         type: string
