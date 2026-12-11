@@ -22,7 +22,8 @@ const {
   secondaryLabel = "Ask Price on WhatsApp",
   secondaryMessage = `${secondaryLabel}: ${heading}`,
   primaryEvent,
-  secondaryEvent
+  secondaryEvent,
+  whatsappPhone
 } = Astro.props;
 const backgroundSource = heroBackgroundImage === undefined ? "/assets/faisal-town-ii/hero-masterplan-preview.webp" : heroBackgroundImage;
 const backgroundMedia = (media.images as Record<string, {variants: {src: string; width: number}[]}>)[backgroundSource];
@@ -45,8 +46,8 @@ const backgroundPreview = backgroundMedia?.variants.find(v => v.width === 960)?.
         <h1>{heading}</h1>
         <p>{subheading}</p>
         <div class="hero-actions">
-          <a class="btn primary" data-event={primaryEvent} data-cta-label={primaryLabel} data-cta-location="content-hero" href={whatsappLink(primaryMessage)}>{primaryLabel}</a>
-          <a class="btn outline" data-event={secondaryEvent} data-cta-label={secondaryLabel} data-cta-location="content-hero" href={whatsappLink(secondaryMessage)}>{secondaryLabel}</a>
+          <a class="btn primary" data-event={primaryEvent} data-cta-label={primaryLabel} data-cta-location="content-hero" href={whatsappLink(primaryMessage, whatsappPhone)}>{primaryLabel}</a>
+          <a class="btn outline" data-event={secondaryEvent} data-cta-label={secondaryLabel} data-cta-location="content-hero" href={whatsappLink(secondaryMessage, whatsappPhone)}>{secondaryLabel}</a>
         </div>
       </div>
     </section>
@@ -54,7 +55,7 @@ const backgroundPreview = backgroundMedia?.variants.find(v => v.width === 960)?.
     <slot />
   </main>
 
-  <MobileWhatsApp heading={heading} phase={Astro.url.pathname === "/faisal-town-phase-1/" ? "phase_1" : /phase-2|block|sector|master-plan/.test(Astro.url.pathname) ? "phase_2" : "general"} />
+  <MobileWhatsApp whatsappPhone={whatsappPhone} heading={heading} phase={Astro.url.pathname === "/faisal-town-phase-1/" ? "phase_1" : /phase-2|block|sector|master-plan/.test(Astro.url.pathname) ? "phase_2" : "general"} />
   <SiteFooter />
 </BaseLayout>
 
