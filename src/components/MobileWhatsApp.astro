@@ -7,6 +7,7 @@ const label = phase === "phase_1" ? "Phase 1 Plots" : phase === "phase_2" ? "Pha
 ---
 <a class="whatsapp-float" data-cta-location="floating" data-project-phase={phase} data-cta-label={`${heading} WhatsApp enquiry`} href={whatsappLink(query, whatsappPhone)} aria-label={`Enquire about ${heading} on WhatsApp`}>
   <ResponsiveImage src="/assets/whatsapp-logo-green.webp" alt="" sizes="64px" width="64" height="64" loading="lazy" decoding="async" />
+  <span class="whatsapp-float-label">Chat on WhatsApp</span>
 </a>
 <div class="mobile-sticky-cta" aria-label="Quick property inquiry">
   <a data-cta-location="mobile-sticky" data-project-phase={phase} data-cta-label={`${heading} prices`} href={whatsappLink(query, whatsappPhone)}>{label}</a>
