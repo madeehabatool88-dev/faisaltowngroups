@@ -10,6 +10,7 @@ const homeUpdated = latest(homeContent.map(p => p.updated));
 const articleUpdated = latest(articles.map(p => p.updated || p.date));
 const staticPages = [
   { path: "/", updated: homeUpdated },
+  { path: "/faisal-town-phase-2-price-comparison/", updated: "2026-12-15" },
   { path: "/articles/", updated: latest([articleUpdated, "2026-10-28"]) },
   { path: "/all-pages/", updated: latest([homeUpdated, articleUpdated, ...landingPages.map(p => p.updated)]) },
   ...Object.entries(legalContent).map(([file, data]) => ({path: `/${file.split("/").at(-1)!.replace(".json", "")}/`, updated: data.updated}))
