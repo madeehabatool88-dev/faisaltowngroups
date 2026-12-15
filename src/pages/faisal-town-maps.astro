@@ -1,0 +1,39 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import { whatsappLink } from "../data/site";
+---
+<BaseLayout title="Faisal Town Maps | Interactive Phase 2 Plot Search" description="Find a Phase 2 plot or street on Faisal Town Maps, compare the plan with satellite imagery and save the plan before a site visit.">
+<main class="guide">
+<a href="/">← FaisalTown Groups</a>
+<section>
+<small>PHASE 2 &nbsp; / &nbsp; INTERACTIVE MAP</small>
+<h1>Faisal Town Maps</h1>
+<p>Have a plot number? Find where it appears on the December 2026 master plan, then compare nearby roads with satellite imagery.</p>
+<a class="launch" href="https://faisaltownmaps.com/">Open interactive map ↗</a>
+</section>
+<h2>Find the right plot</h2>
+<ol>
+<li>Tap <strong>Search</strong> and enter a number like <strong>700</strong>. If you know the sector, try <strong>T 700</strong>.</li>
+<li>Check the printed sector name, street and neighbouring numbers. The same number can appear more than once. Sector suggestions use the closest printed label.</li>
+<li>Choose <strong>Satellite</strong> and lower the plan opacity to compare visible roads. Planned roads may still be under construction.</li>
+</ol>
+<h2>Before a site visit</h2>
+<p>Open the <a href="https://faisaltownmaps.com/map/">offline map app</a> while connected and tap <strong>Save offline</strong>. Wait for “Saved”. Roads and satellite imagery require internet access.</p>
+<p>Use the overlay for orientation only. Confirm boundaries, ownership and availability with the society before making a payment.</p>
+<h2>Need help comparing options?</h2>
+<p>Include the sector, street, plot number and a screenshot of the area when you contact our team.</p>
+<a class="launch" href={whatsappLink("I found a location on Faisal Town Maps and would like help checking Phase 2 availability.")}>Ask on WhatsApp ↗</a>
+<p><a href="/articles/faisal-town-ii-master-plan/">Read the master plan guide</a></p>
+</main>
+<SiteFooter />
+</BaseLayout>
+<style>
+.guide{max-width:810px;margin:auto;padding:32px 20px 64px;font:17px/1.65 system-ui;color:#183e36}
+section{margin:24px 0;background:#103e36;color:white;padding:clamp(22px,5vw,48px);border-radius:22px}
+section p,section h1{color:white}small{letter-spacing:.12em;color:#bef1cb;font-weight:700}
+h1{font-size:clamp(34px,6vw,56px);line-height:1.1;margin:18px 0}
+h2{font-size:25px;line-height:1.25;margin:36px 0 10px}
+a{color:#086453;text-decoration:underline}a.launch{display:inline-block;background:#c9f5ce;color:#103e36;padding:13px 18px;border-radius:12px;font-weight:700;text-decoration:none;margin:10px 0}
+ol{list-style:decimal;padding-left:25px}li,p{margin:12px 0}
+</style>
