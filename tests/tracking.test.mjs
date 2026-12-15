@@ -34,7 +34,7 @@ test('malformed records and legacy per-key storage cannot contaminate a campaign
   assert.deepEqual(captureAttribution('?utm_campaign=B', () => s), {utm_campaign:'B'});
 });
 test('WhatsApp reference is sanitized, bounded and replaced without duplicating it', () => {
-  const initial = 'https://wa.me/923358049806?text=' + encodeURIComponent('Website: example\nQuery: Phase 2');
+  const initial = 'https://wa.me/923286123456?text=' + encodeURIComponent('Website: example\nQuery: Phase 2');
   const first = campaignWhatsAppUrl(initial, '<A>_test&');
   assert.equal(new URL(first).searchParams.get('text'), 'Website: example\nQuery: Phase 2\nCampaign reference: A_test');
   const second = campaignWhatsAppUrl(first, 'B'.repeat(80));
@@ -61,7 +61,7 @@ test('actual delegated listener emits one WhatsApp event, distinct CTA event, an
     document:{addEventListener: (_,fn) => {handler=fn;}}, Element,
     window:{dataLayer,dispatchEvent(){}}, CustomEvent:class {}, URL, URLSearchParams,
   });
-  const link = new Element('https://wa.me/923358049806?text=Phase2', {event:'price_enquiry_click',sourceSection:'prices'});
+  const link = new Element('https://wa.me/923286123456?text=Phase2', {event:'price_enquiry_click',sourceSection:'prices'});
   handler({target:link});
   assert.deepEqual(Array.from(dataLayer, x=>x.event), ['whatsapp_click','price_enquiry_click']);
   assert.equal(dataLayer[0].project_phase, 'phase_2');
