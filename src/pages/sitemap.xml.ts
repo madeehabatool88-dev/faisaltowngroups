@@ -9,7 +9,6 @@ const latest = (values: (string | undefined)[]) => values.filter((v): v is strin
 const homeUpdated = latest(homeContent.map(p => p.updated));
 const articleUpdated = latest(articles.map(p => p.updated || p.date));
 const staticPages = [
-  { path: "/faisal-town-maps/", updated: "2026-12-15" },
   { path: "/", updated: homeUpdated },
   { path: "/articles/", updated: latest([articleUpdated, "2026-10-28"]) },
   { path: "/all-pages/", updated: latest([homeUpdated, articleUpdated, ...landingPages.map(p => p.updated)]) },

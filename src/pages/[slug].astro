@@ -1,4 +1,5 @@
 ---
+import InteractivePlan from "../components/InteractivePlan.astro";
 import {pdfHref, pdfSize} from "../data/pdfDownloads";
 import ResponsiveImage from "../components/ResponsiveImage.astro";
 import { bulkRows } from "../data/homepageBulk";
@@ -73,6 +74,7 @@ const additionalSchema = [
   secondaryEvent={page.secondaryEvent}
 >
   <article class="content-section landing-page clean-landing">
+    {page.slug === "faisal-town-islamabad-map-location" && <InteractivePlan />}
     <section class="clean-summary" aria-labelledby="quick-answer-heading">
       <div>
         <p class="section-label">{page.quickAnswerLabel ?? "Quick Answer"}</p>
