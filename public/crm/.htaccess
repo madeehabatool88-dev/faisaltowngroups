@@ -1,0 +1,6 @@
+DirectoryIndex release.php index.php
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^$ release.php [L]
+</IfModule>
+
