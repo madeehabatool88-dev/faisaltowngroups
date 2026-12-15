@@ -1,0 +1,97 @@
+---
+import ContentLayout from "../layouts/ContentLayout.astro";
+import { whatsappLink } from "../data/site";
+const query = "Assalamu Alaikum. I am comparing Faisal Town Phase 2 Model Block plots. My preferred size is ___ and budget is ___. Please share current plot numbers, location and the complete full-payment quotation.";
+const rows = [
+  { size: "5.56 Marla", area: "139 sq yd · 25 × 50 ft", ft: "33.80 lac", b17: "62–77 lac", bahria: "36–110 lac", dha: "38–40 lac · 125 sq yd" },
+  { size: "8 Marla", area: "200 sq yd · 30 × 60 ft", ft: "46.50 lac", b17: "75–110 lac", bahria: "65–100 lac", dha: "60–65 lac · 200 sq yd" },
+  { size: "10.89 Marla", area: "272 sq yd · 35 × 70 ft", ft: "61.50 lac", b17: "95–140 lac · 10 Marla", bahria: "55–200 lac · 10 Marla", dha: "80–85 lac · 250 sq yd" },
+  { size: "14.22 Marla", area: "356 sq yd · 40 × 80 ft", ft: "76.90 lac", b17: "—", bahria: "—", dha: "—" },
+  { size: "1 Kanal", area: "500 sq yd · 50 × 90 ft", ft: "1.039 crore", b17: "1.45–1.55 crore", bahria: "1.05–3.65 crore", dha: "1.35–1.50 crore · 500 sq yd" }
+];
+---
+<ContentLayout title="Faisal Town Phase 2 vs B-17, Bahria & DHA Islamabad | Plot Prices" description="Compare Faisal Town Phase 2 Model Block full-payment plot rates with indicative Multi Gardens B-17, Bahria Town Phase 8 and DHA Islamabad benchmarks by size." eyebrow="Property Price Comparison" heading="Faisal Town Phase 2 vs B-17, Bahria Town & DHA Islamabad" subheading="Compare Model Block full-payment rates with selected market asking ranges and DHA valuation benchmarks. Check plot sizes, location and complete costs before choosing." heroBackgroundImage="" primaryLabel="Compare Plots on WhatsApp" primaryMessage={query} secondaryLabel="Ask for a Marked Plan" secondaryMessage="Assalamu Alaikum. Please share the Faisal Town Phase 2 Model Block plan and current available plot locations.">
+  <article class="comparison">
+    <aside class="summary">
+      <strong>At a glance</strong>
+      <p>The Faisal Town Phase 2 shared Model Block schedule lists 5.56 Marla at PKR 33.80 lac and 10.89 Marla at PKR 61.50 lac on full payment with plot number. The schedule is effective 2 November 2026. Confirm availability and the itemized total for the exact plot.</p>
+    </aside>
+    <section aria-labelledby="compare">
+      <h2 id="compare">Residential plot price comparison</h2>
+      <p>Faisal Town figures are published discounted schedule prices for Sectors O, Q, R, S and T. Other figures are indicative asking ranges or valuation benchmarks, reviewed 15 December 2026. One crore equals 100 lac.</p>
+      <div class="table-scroll" role="region" aria-label="Residential price comparison, scroll horizontally for all columns" tabindex="0">
+        <table>
+          <caption>Prices in PKR · FT2 schedule versus selected market references</caption>
+          <thead><tr><th scope="col">FT2 size</th><th scope="col">Faisal Town Phase 2</th><th scope="col">Multi Gardens B-17 · G</th><th scope="col">Bahria Town · Phase 8</th><th scope="col">DHA · Phase III, Sector G</th></tr></thead>
+          <tbody>{rows.map(row => <tr><th scope="row">{row.size}<small>{row.area}</small></th><td class="ft">{row.ft}</td><td>{row.b17}</td><td>{row.bahria}</td><td>{row.dha}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <div class="mobile-cards">{rows.map(row => <article><h3>{row.size} <small>{row.area}</small></h3><dl><div><dt>Faisal Town Phase 2</dt><dd class="ft">{row.ft}</dd></div><div><dt>Multi Gardens B-17 · G</dt><dd>{row.b17}</dd></div><div><dt>Bahria Town · Phase 8</dt><dd>{row.bahria}</dd></div><div><dt>DHA · Phase III, Sector G</dt><dd>{row.dha}</dd></div></dl></article>)}</div>
+      <p class="hint">Swipe or scroll to see all societies. A dash means no comparable figure is included. Labels and square-yard sizes differ across societies.</p>
+    </section>
+    <section>
+      <h2>How to compare your budget</h2>
+      <div class="cards">
+        <div><h3>For a smaller plot</h3><p>The FT2 5.56 Marla schedule is PKR 33.80 lac. The B-17 G Block reference for 5 Marla is 62–77 lac. The listed price difference is 28.20–43.20 lac, before other costs and with different plot areas.</p></div>
+        <div><h3>For more land</h3><p>The FT2 10.89 Marla schedule is PKR 61.50 lac for 35 × 70 ft. Compare actual dimensions and location against a 10 Marla listing before drawing a conclusion.</p></div>
+        <div><h3>For one kanal</h3><p>The FT2 500 sq yd schedule is PKR 1.039 crore. The cited B-17 G Block 1 Kanal asking range is 1.45–1.55 crore. Check possession, access and dues for each property.</p></div>
+      </div>
+      <p>Prices can overlap, particularly across Bahria sectors. Differences in development, possession, road access or plot status can affect price. These figures do not guarantee savings or future returns.</p>
+    </section>
+    <section>
+      <h2>What the Faisal Town price includes</h2>
+      <p>The shared schedule lists development charges as included and PKR 20,000 registration. It shows discounted prices with plot number on full payment. The schedule lists possible additional premiums of 15% for main-road corners, 10% for main-road or proper-corner plots, and 5% for short corners or certain open-area, lake or front/back-open positions.</p>
+      <p>Request an itemized quotation for the specific plot, including registration, applicable location premiums, taxes and other dues. Confirm the discount, plot number, payment instructions and current availability in writing. The schedule specifies pay order, demand draft or cash and says cheques are not accepted.</p>
+      <div class="actions"><a class="contact" href={whatsappLink(query)} data-cta-location="comparison" data-cta-label="Compare plots on WhatsApp">Ask on WhatsApp</a><a href="/faisal-town-sector-t/">View Sector T prices & plan</a></div>
+    </section>
+    <section>
+      <h2>Price sources and limitations</h2>
+      <ul>
+        <li><a href="/assets/rates/shared-sectors-rate-sheet-effective-2026-11-02.jpg">Faisal Town shared rate sheet</a> and <a href="/faisal-town-o-block/">Sector O schedule</a> · effective 2 November 2026.</li>
+        <li>Multi Gardens G Block asking references · <a href="https://manahilestate.com/properties/islamabad/cda/sector-b-17/multi-gardens/g-block/5-marla-residential-plot/">5 Marla</a>, <a href="https://manahilestate.com/properties/islamabad/cda/sector-b-17/multi-gardens/g-block/residential-plots/">other sizes</a>, <a href="https://manahilestate.com/properties/islamabad/cda/sector-b-17/multi-gardens/g-block/1-kanal-residential-plot-for-sale/">1 Kanal</a>.</li>
+        <li>Bahria Phase 8 asking references · <a href="https://manahilestate.com/properties/rawalpindi/bahria-town/phase-8/residential-plots-for-sale/">residential size ranges</a>. Listings cover multiple sectors and may differ in possession or development status.</li>
+        <li>DHA Property Exchange Islamabad · <a href="https://www.dhai-r.com.pk/media/pvbm/PVBM_1_Dec_2026.pdf">1–15 December 2026 valuation benchmark</a>, Phase III Sector G. Sizes are square yards as published.</li>
+      </ul>
+      <p>Asking prices and valuation benchmarks represent different measures. They are not confirmed transaction prices or guaranteed available inventory. Compare written quotations for equivalent areas and status.</p>
+    </section>
+    <section>
+      <h2>Before you shortlist a plot</h2>
+      <ul><li>Confirm exact dimensions, plot number, road width and location on the relevant plan.</li><li>Check development and possession status, ownership or allotment, and transfer eligibility.</li><li>Compare complete payable amounts, applicable taxes and fees, and arrange a site visit.</li></ul>
+      <p>FaisalTown Groups provides independent property marketing and buyer assistance. Verify society requirements directly before making a payment.</p>
+      <div class="actions"><a class="contact" href={whatsappLink(query)} data-cta-location="comparison" data-cta-label="Request a quotation">Request a quotation</a><a href="/faisal-town-phase-2/">Explore Phase 2 plots</a></div>
+    </section>
+  </article>
+</ContentLayout>
+<style>
+  .comparison { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; color: #35252a; line-height: 1.7; }
+  .comparison section { margin-top: 38px; }
+  .comparison h2 { font-size: clamp(1.65rem, 4vw, 2.4rem); line-height: 1.2; color: #501323; margin: 0 0 14px; }
+  .comparison h3 { color: #501323; line-height: 1.3; margin: 0 0 8px; }
+  .comparison p { margin: 0 0 14px; }
+  .comparison a { color: #65152b; text-decoration: underline; text-underline-offset: 3px; }
+  .summary, .cards > div { background: #faf4e9; border: 1px solid #e7d9c0; border-radius: 12px; padding: 20px; }
+  .summary strong { color: #501323; font-size: 1.2rem; }
+  .summary p, .cards p { margin: 8px 0 0; }
+  .mobile-cards { display: none; }
+  @media (max-width: 700px) {
+    .table-scroll, .hint { display: none; }
+    .mobile-cards { display: grid; gap: 12px; }
+    .mobile-cards article { border: 1px solid #e1d6d9; border-radius: 10px; padding: 16px; }
+    .mobile-cards dl { margin: 12px 0 0; }
+    .mobile-cards dl div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid #e1d6d9; }
+    .mobile-cards dd { margin: 0; text-align: right; }
+  }
+  .table-scroll { overflow-x: auto; border: 1px solid #e1d6d9; border-radius: 10px; margin-top: 18px; }
+  table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 15px; }
+  caption { text-align: left; padding: 12px; background: #f9f3eb; font-size: 13px; }
+  th, td { text-align: left; padding: 14px 12px; border-bottom: 1px solid #e1d6d9; vertical-align: top; }
+  thead { background: #501323; color: white; }
+  tbody th { min-width: 132px; }
+  small { display: block; font-weight: 400; font-size: 12px; }
+  .ft { background: #eef7ee; color: #205731; font-weight: 700; }
+  .hint { font-size: 13px; color: #59494e; margin-top: 8px !important; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(220px,100%),1fr)); gap: 14px; margin-bottom: 16px; }
+  .actions { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin-top: 18px; }
+  .comparison .contact { background: #087443; color: white; padding: 12px 20px; border-radius: 999px; text-decoration: none; font-weight: 700; }
+  a:focus-visible, .table-scroll:focus-visible { outline: 3px solid #a67c25; outline-offset: 3px; }
+</style>
