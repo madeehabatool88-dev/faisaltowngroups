@@ -926,3 +926,25 @@ html { scroll-behavior: smooth; }
   .hp-resale-card .hp-button { width: 100%; }
   .hp-resale-note { font-size: 13.5px; }
 }
+
+/* Keep the WhatsApp action recognizable on small screens and while scrolling. */
+.hp-page .hp-whatsapp-icon { width: 21px; height: 21px; flex: 0 0 21px; }
+.hp-page .hp-button.hp-whatsapp {
+  background: #087443;
+  border-color: #087443;
+  color: #fff;
+}
+.hp-page .hp-button.hp-whatsapp:hover,
+.hp-page .hp-button.hp-whatsapp:focus-visible { background: #075c36; border-color: #075c36; color: #fff; }
+.hp-page .hp-button:focus-visible { outline: 3px solid #cda653; outline-offset: 3px; }
+@media (min-width: 981px) {
+  .hp-page .hp-contact-bar { display: flex; left: auto; right: 20px; bottom: 20px; padding: 0; background: transparent; box-shadow: none; }
+  .hp-page .hp-contact-bar .hp-button { box-shadow: 0 4px 18px #0003; }
+}
+@media (max-width: 640px) {
+  .hp-page .hp-header-actions .hp-button.hp-whatsapp { display: inline-flex; min-height: 44px; padding: 8px 12px; }
+  .hp-page .hp-header { flex-wrap: nowrap; gap: 8px; }
+  .hp-page .hp-header-actions { gap: 6px; }
+  .hp-page .hp-brand img { max-width: 38vw; height: auto; }
+  .hp-page .hp-contact-bar { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+}

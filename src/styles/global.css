@@ -2280,3 +2280,10 @@ h3 {
   }
 }
 
+
+/* Label the floating contact link on content pages. */
+.whatsapp-float { display: flex; width: auto; height: 52px; gap: 8px; padding: 0 16px 0 8px; border-radius: 999px; background: #087443; color: #fff; }
+.whatsapp-float img { width: 36px; height: 36px; }
+.whatsapp-float-label { font-size: 14px; font-weight: 700; white-space: nowrap; }
+.whatsapp-float:focus-visible, .header-cta:focus-visible { outline: 3px solid #cda653; outline-offset: 3px; }
+@media (max-width: 768px) { .whatsapp-float { display: none; } }
