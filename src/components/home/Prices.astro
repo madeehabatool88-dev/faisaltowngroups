@@ -32,6 +32,10 @@ const { table, offers, labels } = Astro.props;
 
           <p class="hp-dimensions">{row.size}</p>
 
+          {amount(row.actual) > amount(row.discount) && (
+            <p class="hp-dimensions">15% lump-sum discount</p>
+          )}
+
           <strong class="hp-price">
             {price(row.discount)}
           </strong>
