@@ -121,11 +121,11 @@ const additionalSchema = [
           <figcaption>Price plan · Tap to enlarge.</figcaption>
         </figure>}
         {rateRows.length > 0 ? <>
-          <p class="clean-price-note">All amounts in PKR. Confirm current plot availability and any additional location charges.</p>
+          <p class="clean-price-note">{!isCommercialRates && !isInstallmentPlan ? "The final column shows the published 15% lump-sum discounted price with plot number. " : ""}All amounts in PKR. Confirm current plot availability and any additional location charges.</p>
           <div class="clean-table-wrap" tabindex="0" role="region" aria-label="Full sector rate list">
             <table class="clean-price-table sector-full-rates">
-              <caption>{isCommercialRates ? "Commercial rates in PKR per square yard · Effective 02 November 2026." : isInstallmentPlan ? "Down payment + 36 monthly payments = installment total. Lump-sum prices are separate." : "Plot cost, registration fee, total cost and discounted price with plot number"}</caption>
-              <thead><tr>{(isCommercialRates ? ["Commercial Category", "Floors", "Plot Type", "Rate / Sq. Yd."] : isInstallmentPlan ? ["Plot Size", "Dimensions", "Installment Total", "Down Payment", "Monthly Payment × 36", "Lump-Sum Price"] : ["Plot Size", "Dimensions", "Cost of Plot", "Registration Fee", "Total Cost", "Discounted Price with Plot Number"]).map(label => <th scope="col">{label}</th>)}</tr></thead>
+              <caption>{isCommercialRates ? "Commercial rates in PKR per square yard · Effective 02 November 2026." : isInstallmentPlan ? "Down payment + 36 monthly payments = installment total. Lump-sum prices are separate." : "Plot cost, registration fee, total cost and 15% lump-sum discounted price with plot number"}</caption>
+              <thead><tr>{(isCommercialRates ? ["Commercial Category", "Floors", "Plot Type", "Rate / Sq. Yd."] : isInstallmentPlan ? ["Plot Size", "Dimensions", "Installment Total", "Down Payment", "Monthly Payment × 36", "Lump-Sum Price"] : ["Plot Size", "Dimensions", "Cost of Plot", "Registration Fee", "Total Cost", "15% Lump-Sum Discounted Price with Plot Number"]).map(label => <th scope="col">{label}</th>)}</tr></thead>
               <tbody>{rateRows.map(row => <tr>
                 {isCommercialRates ? <><th scope="row">{row.size}</th><td>{row.dimensions}</td><td>{row.cost}</td><td><strong>{row.discount}</strong></td></> : <><th scope="row">{row.size}</th><td>{row.dimensions}</td><td>{row.cost}</td><td>{row.registration}</td><td>{row.actual}</td><td><strong>{row.discount}</strong></td></>}
               </tr>)}</tbody>
