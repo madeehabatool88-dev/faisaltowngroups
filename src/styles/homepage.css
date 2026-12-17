@@ -948,3 +948,17 @@ html { scroll-behavior: smooth; }
   .hp-page .hp-brand img { max-width: 38vw; height: auto; }
   .hp-page .hp-contact-bar { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
 }
+
+/* Ordered sector guide and optional detailed schedules */
+.hp-sector-guide #phase-2-sectors, #model-blocks { scroll-margin-top: 96px; }
+.hp-sector-map { margin: 0; background: #f6f8f6; }
+.hp-sector-map a { display: block; }
+.hp-sector .hp-sector-map img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; display: block; }
+.hp-sector-map figcaption { padding: 7px 16px; font-size: 12px; color: var(--hp-muted); }
+.hp-sector-guide-grid .hp-sector > p { flex: 1; }
+.hp-sector-guide-link { margin: 14px 24px 0; }
+.hp-commercial-link { margin-top: 26px; border-top: 1px solid var(--hp-line); padding-top: 20px; }
+.hp-schedule { background: white; border: 1px solid var(--hp-line); border-radius: 12px; margin: 10px 0; overflow: hidden; }
+.hp-schedule > summary, .hp-extra > summary { cursor: pointer; font-weight: 700; padding: 16px 20px; }
+.hp-schedule > section { padding-top: 20px; }
+.hp-extra { margin-block: 20px; }
