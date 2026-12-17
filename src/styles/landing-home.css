@@ -157,3 +157,12 @@
  .lh-header-inner { padding-top: 8px; }
  .lh-nav { padding-block: 8px; }
 }
+
+/* ResponsiveImage includes intrinsic dimensions. Constrain the displayed map
+   so its original pixel height cannot enlarge the hero on wide screens. */
+.landing-home .lh-hero-map img { height: auto; aspect-ratio: 1.38; object-fit: contain; }
+.landing-home .lh-sector-image img { height: 260px; }
+@media (max-width: 760px) {
+  .landing-home .lh-hero-map img { aspect-ratio: 1.55; }
+  .landing-home .lh-sector-image img { height: 230px; }
+}
