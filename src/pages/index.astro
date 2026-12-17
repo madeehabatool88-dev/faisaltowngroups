@@ -167,17 +167,6 @@ const sticky = site.stickyCallEnabled || site.stickyWhatsAppEnabled;
       <Trust trust={trust} />
     )}
 
-    {c.featuredOffer && (
-      <FeaturedOffer
-        offer={offer}
-        featuredSector={featuredSector}
-        featuredStarting={featuredStarting}
-        showFeaturedPlan={showFeaturedPlan}
-      />
-    )}
-
-
-
     {c.prices && (
       <Prices table={phase2.priceTable} offers={offers} labels={labels} />
     )}
@@ -189,6 +178,15 @@ const sticky = site.stickyCallEnabled || site.stickyWhatsAppEnabled;
 
 
     {c.ringRoad && <RingRoad />}
+
+    {c.featuredOffer && (
+      <FeaturedOffer
+        offer={offer}
+        featuredSector={featuredSector}
+        featuredStarting={featuredStarting}
+        showFeaturedPlan={showFeaturedPlan}
+      />
+    )}
 
     <section class="hp-section hp-tint" aria-labelledby="price-comparison-heading">
       <div class="hp-wrap">
