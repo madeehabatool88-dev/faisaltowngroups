@@ -47,8 +47,11 @@ for(const id of ['phase-2','prices','interactive-map','phase-2-resale','faqs','c
  assert(html.includes('id="'+id+'"'),'Landing section missing: '+id);
 for(const section of ['main_plot','resale_buyer','resale_seller','site_visit'])
  assert(html.includes('data-source-section="'+section+'"'),'Enquiry source missing: '+section);
-assert(html.includes('class="ft-live-map"'),'Interactive map disclosure missing');
-assert(html.includes('id="ft-quote-form"'),'Quote form missing');
+assert(html.includes('src="https://faisaltownmaps.com/"'),'Embedded interactive map missing');
+assert(!html.includes('id="ft-quote-form"') && !html.includes('name="customerName"'),'Personal detail form should be absent');
+assert(html.includes('href="/faisal-town-phase-2-price-comparison/"'),'Price comparison article missing');
+assert(html.includes('data-source-section="price_table"') && html.includes('data-source-section="budgets"'),'Contextual WhatsApp links missing');
+assert(html.includes('Message on WhatsApp') && html.includes('data-source-section="map_enquiry"'),'Direct WhatsApp CTA missing');
 assert(html.includes('data-rate-tab="caladan"'),'Sector P rate switch missing');
 assert(html.includes('data-rate-panel="standard"'),'W/T rate schedule missing');
 assert(html.includes('PKR 41.90 Lac'),'Sector P reference missing');
@@ -58,7 +61,8 @@ assert(paidHtml.includes('content="noindex,follow"'),'Paid landing should be noi
 for(const item of ['Sell My Faisal Town Plot','/faisal-town-phase-1/','/faisal-town-commercial-sectors/'])
  assert(!paidHtml.includes(item),'Paid landing contains unrelated navigation: '+item);
 assert(paidHtml.includes('data-source-section="site_visit"'),'Paid visit enquiry missing');
-assert(paidHtml.includes('id="ft-quote-form"'),'Paid quote form missing');
+assert(!paidHtml.includes('src="https://faisaltownmaps.com/"'),'Paid page should keep external map navigation outside the page');
+assert(!paidHtml.includes('id="ft-quote-form"') && paidHtml.includes('Message on WhatsApp'),'Paid direct WhatsApp CTA missing');
 console.log('PASS: '+count+' JSON entries exposed; landing prices, sector order, map and enquiry sources verified.');
 
 const sectorFixture = {...article, sectorsText: 'Sector Q | Cash | Details | /faisal-town-q-block/'};

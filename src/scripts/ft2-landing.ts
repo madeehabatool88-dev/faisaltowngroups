@@ -1,95 +1,4 @@
 import { whatsappLink } from "../data/site";
-import { campaignWhatsAppUrl, captureAttribution } from "./attribution";
-import { matchBudgetSize, validContactNumber, quoteMessage } from "./ft2-quote";
-
-const attribution = captureAttribution(location.search, () => sessionStorage);
-
-const form = document.querySelector<HTMLFormElement>("#ft-quote-form");
-const fields = form?.querySelector<HTMLFieldSetElement>("fieldset");
-const size = form?.querySelector<HTMLSelectElement>('[name="plotSize"]');
-const phone = form?.querySelector<HTMLInputElement>('[name="phone"]');
-const nameField = form?.querySelector<HTMLInputElement>('[name="customerName"]');
-const quoteLink = document.querySelector<HTMLAnchorElement>("#ft-quote-link");
-const budgetSummary = document.querySelector<HTMLElement>("[data-budget-summary]");
-let budget = "";
-let context = "";
-
-function clearBudget() {
-  budget = "";
-  context = "";
-  if (budgetSummary) budgetSummary.hidden = true;
-  document.querySelectorAll<HTMLButtonElement>("[data-budget]").forEach(button => button.setAttribute("aria-pressed", "false"));
-}
-
-function goToQuote() {
-  document.querySelector("#quote")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" });
-  nameField?.focus({ preventScroll: true });
-}
-
-if (form && fields && size && phone && nameField && quoteLink) {
-  fields.disabled = false;
-  const budgetButtons = document.querySelector<HTMLElement>("[data-budget-buttons]");
-  if (budgetButtons) budgetButtons.hidden = false;
-  // Track the clean link only. The visitor's details never enter analytics link URLs.
-  quoteLink.addEventListener("click", event => event.preventDefault());
-  document.querySelectorAll<HTMLButtonElement>("[data-rate-tab]").forEach(button => {
-    button.addEventListener("click", () => {
-      const id = button.dataset.rateTab;
-      document.querySelectorAll<HTMLButtonElement>("[data-rate-tab]").forEach(tab => tab.setAttribute("aria-pressed", String(tab === button)));
-      document.querySelectorAll<HTMLElement>("[data-rate-panel]").forEach(panel => { panel.hidden = panel.dataset.ratePanel !== id; });
-    });
-  });
-  const tabs = document.querySelector<HTMLElement>("[data-rate-tabs]");
-  if (tabs) {
-    tabs.hidden = false;
-    document.querySelectorAll<HTMLElement>("[data-rate-panel]").forEach(panel => { panel.hidden = panel.dataset.ratePanel !== "standard"; });
-  }
-  document.querySelectorAll<HTMLButtonElement>("[data-select-size]").forEach(link => {
-    link.addEventListener("click", event => {
-      event.preventDefault();
-      clearBudget();
-      context = link.dataset.selectContext || "";
-      if (Array.from(size.options).some(option => option.value === link.dataset.selectSize)) size.value = link.dataset.selectSize || "";
-      goToQuote();
-    });
-  });
-  document.querySelectorAll<HTMLButtonElement>("[data-budget]").forEach(button => {
-    button.addEventListener("click", () => {
-      clearBudget();
-      budget = button.dataset.budget || "";
-      button.setAttribute("aria-pressed", "true");
-      const panel = Array.from(document.querySelectorAll<HTMLElement>("[data-rate-panel]")).find(item => !item.hidden);
-      const options = panel ? Array.from(panel.querySelectorAll<HTMLButtonElement>("[data-select-size]"))
-        .map(item => ({ size: item.dataset.selectSize || "", price: Number(item.dataset.selectPrice) })) : [];
-      size.value = matchBudgetSize(budget, options) || "Not sure yet";
-      context = panel?.dataset.rateContext || "";
-      if (budgetSummary) {
-        const label = budgetSummary.querySelector("span");
-        if (label) label.textContent = "Selected budget · " + budget;
-        budgetSummary.hidden = false;
-      }
-      goToQuote();
-    });
-  });
-  document.querySelector("[data-clear-budget]")?.addEventListener("click", clearBudget);
-  size.addEventListener("change", () => { context = ""; });
-  phone.addEventListener("input", () => phone.setCustomValidity(""));
-  nameField.addEventListener("input", () => nameField.setCustomValidity(""));
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    const name = nameField.value.trim();
-    const number = phone.value.trim();
-    nameField.setCustomValidity(name ? "" : "Please enter your name.");
-    phone.setCustomValidity(validContactNumber(number) ? "" : "Please enter a valid phone number.");
-    if (!form.reportValidity()) return;
-    const message = quoteMessage({ name, number, size: size.value, budget, context });
-    quoteLink.dataset.plotSize = size.value;
-    quoteLink.dataset.budgetRange = budget;
-    quoteLink.dataset.sector = context;
-    quoteLink.click();
-    window.location.assign(campaignWhatsAppUrl(whatsappLink(message), attribution.utm_campaign));
-  });
-}
 
 const mapButtons = document.querySelectorAll<HTMLAnchorElement>("[data-map-sector]");
 const mapImage = document.querySelector<HTMLImageElement>("#ft-map-image");
@@ -129,8 +38,18 @@ if (mapImage && mapTitle && mapCaption && mapEnquiry && sectorButtons) {
     mapEnquiry.dataset.sector = "Sector " + letter;
   }));
 }
-const mapPanel = document.querySelector<HTMLDetailsElement>(".ft-live-map");
-const frame = mapPanel?.querySelector<HTMLIFrameElement>("iframe");
-mapPanel?.addEventListener("toggle", () => {
-  if (mapPanel.open && frame && !frame.getAttribute("src") && frame.dataset.mapSrc) frame.src = frame.dataset.mapSrc;
-});
+
+const tabs = document.querySelector<HTMLElement>("[data-rate-tabs]");
+if (tabs) {
+  const buttons = Array.from(tabs.querySelectorAll<HTMLButtonElement>("[data-rate-tab]"));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>("[data-rate-panel]"));
+  const selectRate = (id: string) => {
+    buttons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.rateTab === id)));
+    panels.forEach(panel => { panel.hidden = panel.dataset.ratePanel !== id; });
+  };
+  buttons.forEach(button => button.addEventListener("click", () => selectRate(button.dataset.rateTab || "")));
+  if (buttons[0]?.dataset.rateTab) {
+    selectRate(buttons[0].dataset.rateTab);
+    tabs.hidden = false;
+  }
+}
