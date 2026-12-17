@@ -1,0 +1,28 @@
+---
+import Cta from "../HomeCta.astro";
+const blocks = [
+  { name: "Sector O", href: "/faisal-town-o-block/", note: "Published reference: PKR 33.80 Lac for 5.56 Marla (25 × 50 ft). Ask which sizes and plot numbers are available." },
+  { name: "Sector P / The Caladan", href: "/faisal-town-p-block/", note: "Separate full-payment schedule. The published 5.56 Marla reference is PKR 41.90 Lac." },
+  { name: "Sector Q", href: "/faisal-town-q-block/", note: "Compare the layout and listed sizes. Ask about current options from 8 Marla upward." },
+  { name: "Sector R", href: "/faisal-town-r-block/", note: "Compare the layout and listed sizes. Ask about current options from 8 Marla upward." },
+];
+---
+<section class="hp-section hp-tint" id="model-blocks" data-project-phase="phase_2">
+  <div class="hp-wrap">
+    <div class="hp-heading">
+      <p class="hp-kicker">Faisal Town Phase 2 Model Blocks</p>
+      <h2>Compare Model Block plots and maps</h2>
+      <p>Published full-payment schedules effective 2 November 2026 list 5.56 Marla (25 × 50 ft) at PKR 33.80 Lac in the shared O, Q and R schedule. Current stock can differ by block. Confirm the exact plot and complete price before making a decision.</p>
+    </div>
+    <div class="hp-budget-grid">
+      {blocks.map(block => <article>
+        <h3>{block.name}</h3>
+        <p>{block.note}</p>
+        <a class="hp-text-link" href={block.href}>View {block.name} map &amp; rates</a>
+      </article>)}
+    </div>
+    <div class="hp-actions">
+      <Cta label="Explore Available Investment Plots" section="main_plot" query={"Assalamu Alaikum. I am interested in Faisal Town Phase 2 plots.\n\nPreferred plot size:\nBudget:\nBuying preference: Full Payment / Resale\nPreferred sector:\n\nPlease share currently available options and their complete prices."} />
+    </div>
+  </div>
+</section>

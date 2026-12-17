@@ -12,7 +12,7 @@ const stats = bulkRows(hero.statsText || "", ["value", "label"], "Hero stats");
 const points = bulkSlugs(hero.trustPointsText || "");
 ---
 
-<section class="hp-hero" id="phase-2" data-project-phase="phase_2" data-home-section="hero">
+<section class="hp-hero" id="phase-2" data-project-phase="phase_2" data-home-section="main_plot">
   <div class="hp-hero-inner hp-wrap">
     <div class="hp-hero-copy">
     <p class="hp-kicker">{hero.heroEyebrow}</p>
@@ -24,12 +24,15 @@ const points = bulkSlugs(hero.trustPointsText || "");
     {featuredStarting && (
       <p class="hp-start">
         <span>
-          {featuredSector} · {hero.startingPriceLabel}
+          {hero.startingPriceLabel}
         </span>
 
         <strong>{featuredStarting}</strong>
       </p>
     )}
+
+    <p class="hp-status">Current Availability: Full-Payment &amp; Resale Plots</p>
+    <p>Installment inventory is presently unavailable through our team. Confirm sizes, plot numbers and complete prices with us.</p>
 
     <div class="hp-actions">
       <Cta

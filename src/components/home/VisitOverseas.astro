@@ -45,7 +45,7 @@ const { assistance, labels } = Astro.props;
                   ? "site_visit_click"
                   : undefined
               }
-              section={key}
+              section={key === "siteVisit" ? "site_visit" : key}
             />
           </article>
         );
