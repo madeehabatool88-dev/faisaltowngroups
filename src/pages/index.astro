@@ -7,6 +7,8 @@ import Header from "../components/home/Header.astro";
 import Hero from "../components/home/Hero.astro";
 import AboutPhase2 from "../components/home/AboutPhase2.astro";
 import Trust from "../components/home/Trust.astro";
+import ModelBlocks from "../components/home/ModelBlocks.astro";
+import InvestmentGuide from "../components/home/InvestmentGuide.astro";
 import FeaturedOffer from "../components/home/FeaturedOffer.astro";
 import RingRoad from "../components/home/RingRoad.astro";
 import Prices from "../components/home/Prices.astro";
@@ -148,17 +150,18 @@ const sticky = site.stickyCallEnabled || site.stickyWhatsAppEnabled;
     {c.hero && (
       <Hero
         hero={hero}
-        featuredStarting={featuredStarting}
+        featuredStarting="PKR 33.80 Lac"
         featuredSector={featuredSector}
         secondaryHref={heroSecondaryHref}
       />
     )}
 
+    <ModelBlocks />
+
     {c.aboutPhase2 && (
       <AboutPhase2 phase2={phase2} benefits={benefits} />
     )}
 
-    <InteractivePlan />
 
     {c.trust && (
       <Trust trust={trust} />
@@ -172,6 +175,18 @@ const sticky = site.stickyCallEnabled || site.stickyWhatsAppEnabled;
         showFeaturedPlan={showFeaturedPlan}
       />
     )}
+
+
+
+    {c.prices && (
+      <Prices table={phase2.priceTable} offers={offers} labels={labels} />
+    )}
+
+    <InvestmentGuide />
+
+    {c.resale && <ResaleService resale={resale} />}
+
+
 
     {c.ringRoad && <RingRoad />}
 
@@ -191,23 +206,17 @@ const sticky = site.stickyCallEnabled || site.stickyWhatsAppEnabled;
       />
     )}
 
-    {c.prices && (
-      <Prices
-        table={phase2.priceTable}
-        offers={offers}
-        labels={labels}
-      />
-    )}
 
     {c.budgets && (
       <Budgets budgets={budgets} rows={budgetRows} />
     )}
 
-    {c.resale && <ResaleService resale={resale} />}
 
     {c.development && (
       <Development development={phase2.development} />
     )}
+
+    <InteractivePlan />
 
     {c.masterPlan && (
       <MasterPlan masterPlan={phase2.masterPlan} />
