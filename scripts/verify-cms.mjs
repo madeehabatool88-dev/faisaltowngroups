@@ -30,13 +30,25 @@ const offer=JSON.parse(fs.readFileSync('src/content/homepage/featured-offer.json
 const controls=JSON.parse(fs.readFileSync('src/content/homepage/controls.json'));
 const fact=offer.factsText.split(/\r?\n/).map(line=>line.split(line.includes('\t')?'\t':'|').map(cell=>cell.trim())).find(cells=>/discounted(?:\s+listed)?\s+price/i.test(cells[1]||''));
 const escape=value=>value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-if(controls.hero&&fact)assert(html.includes('<strong>'+escape(fact[0])+'</strong>'),'Featured starting price missing');
-if(controls.featuredOffer){
- const anchors=[...html.matchAll(/<a [^>]*data-source-section="featured_offer"[^>]*>/g)].map(match=>match[0]);
- assert(anchors.some(a=>a.includes('href="https://wa.me/')&&a.includes('data-cta-label="'+escape(offer.primaryCta)+'"')),'Featured WhatsApp label mismatch');
- assert(anchors.some(a=>a.includes('href="'+escape(offer.primaryHref)+'"')&&a.includes('data-cta-label="'+escape(offer.secondaryCta)+'"')),'Featured details label mismatch');
+// The landing page uses sector schedules directly and offers one consolidated comparison.
+if (controls.hero) {
+  const w=JSON.parse(fs.readFileSync('src/content/projects/faisal-town-ring-road-block.json'));
+  const firstPrice=w.priceTableRowsText.split(/\r?\n/)[0].split('|')[3].trim();
+  const amount=Number(firstPrice.replace(/[^0-9.]/g,''));
+  assert(html.includes('<strong>PKR '+(amount/100000).toFixed(2)+' Lac</strong>'),'Landing reference price missing');
 }
-console.log('PASS: '+count+' JSON entries exposed; bulk edits, clearing fields, legal bodies and featured price/actions verified.');
+const sectorPaths=['faisal-town-o-block','faisal-town-p-block','faisal-town-q-block','faisal-town-r-block','faisal-town-sector-s','faisal-town-sector-t','faisal-town-ring-road-block'];
+let previous=-1;
+for(const slug of sectorPaths){
+ const index=html.indexOf('href="/'+slug+'/"',html.indexOf('id="prices"'));
+ assert(index>previous,'Sector order or link missing: '+slug);previous=index;
+}
+for(const id of ['phase-2','prices','interactive-map','phase-2-resale','faqs','contact'])
+ assert(html.includes('id="'+id+'"'),'Landing section missing: '+id);
+for(const section of ['main_plot','resale_buyer','resale_seller','site_visit'])
+ assert(html.includes('data-source-section="'+section+'"'),'Enquiry source missing: '+section);
+assert(html.includes('class="lh-live-map"'),'Interactive map disclosure missing');
+console.log('PASS: '+count+' JSON entries exposed; landing prices, sector order, map and enquiry sources verified.');
 
 const sectorFixture = {...article, sectorsText: 'Sector Q | Cash | Details | /faisal-town-q-block/'};
 assert.equal(normalizeArticle(sectorFixture).sectors.length,1);
@@ -61,11 +73,9 @@ const cells=line=>line.split(line.includes('\t')?'\t':'|').map(value=>value.trim
 for(const line of presentation.navigationText.split(/\r?\n/).filter(Boolean)) {
  const [label,href]=cells(line);assert(html.includes('href="'+escape(href)+'"')&&html.includes(escape(label)), 'Homepage navigation missing: '+label);
 }
-if(controls.aboutPhase2)for(const line of presentation.benefitsText.split(/\r?\n/).filter(Boolean)) {
- const [title,description]=cells(line);assert(html.includes(escape(title))&&html.includes(escape(description)), 'Homepage benefit missing: '+title);
-}
+
 for(const match of html.matchAll(/<img[^>]+src="([^"]+)"/g)) {
  assert(!/unsplash|placeholder\.com/.test(match[1]),'Sample image left on homepage');
  if(match[1].startsWith('/assets/'))assert(fs.existsSync('public'+match[1]),'Missing homepage asset '+match[1]);
 }
-console.log('PASS: homepage bulk navigation/benefits render and all local image assets exist.');
+console.log('PASS: homepage navigation and local image assets verified.');
