@@ -7,7 +7,6 @@ import Header from "../components/home/Header.astro";
 import Hero from "../components/home/Hero.astro";
 import AboutPhase2 from "../components/home/AboutPhase2.astro";
 import Trust from "../components/home/Trust.astro";
-import ModelBlocks from "../components/home/ModelBlocks.astro";
 import InvestmentGuide from "../components/home/InvestmentGuide.astro";
 import FeaturedOffer from "../components/home/FeaturedOffer.astro";
 import RingRoad from "../components/home/RingRoad.astro";
@@ -87,13 +86,15 @@ const showFeaturedPlan =
       .includes(featuredSector.toLowerCase()),
   );
 
-const sectors = phase2.sectors
-  .filter(enabled)
-  .sort(
-    (a, b) =>
-      Number(b.href === offer.primaryHref) -
-      Number(a.href === offer.primaryHref),
-  );
+const sectorOrder = [
+  "/faisal-town-o-block/", "/faisal-town-p-block/", "/faisal-town-q-block/",
+  "/faisal-town-r-block/", "/faisal-town-sector-s/", "/faisal-town-sector-t/",
+  "/faisal-town-ring-road-block/",
+];
+const sectors = phase2.sectors.filter(enabled).sort((a, b) => {
+  const rank = (href: string) => sectorOrder.includes(href) ? sectorOrder.indexOf(href) : sectorOrder.length;
+  return rank(a.href) - rank(b.href);
+});
 
 const selectedGuides = phase2.articleSlugs
   .map((slug) => articles.find((a) => a.slug === slug))
@@ -128,7 +129,6 @@ const schema =
 
 const sticky = site.stickyCallEnabled || site.stickyWhatsAppEnabled;
 ---
-
 <BaseLayout
   title={hero.seoTitle}
   description={hero.metaDescription}
@@ -136,126 +136,48 @@ const sticky = site.stickyCallEnabled || site.stickyWhatsAppEnabled;
   additionalSchema={schema}
   bodyClass={`hp-page ${sticky ? "hp-has-bar" : ""}`}
 >
-  <a class="hp-skip" href="#top">
-    Skip to content
-  </a>
-
-  <Header
-    navigation={navigation}
-    labels={labels}
-    whatsappQuery={hero.primaryWhatsappQuery}
-  />
-
+  <a class="hp-skip" href="#top">Skip to content</a>
+  <Header navigation={navigation} labels={labels} whatsappQuery={hero.primaryWhatsappQuery} />
   <main id="top">
-    {c.hero && (
-      <Hero
-        hero={hero}
-        featuredStarting="PKR 33.80 Lac"
-        featuredSector={featuredSector}
-        secondaryHref={heroSecondaryHref}
-      />
-    )}
+    {c.hero && <Hero hero={hero} featuredStarting="PKR 33.80 Lac" featuredSector={featuredSector} secondaryHref={heroSecondaryHref} />}
 
-    <ModelBlocks />
+    {c.sectors && <Sectors sectors={sectors} labels={labels} featuredHref={offer.primaryHref} />}
 
-    {c.aboutPhase2 && (
-      <AboutPhase2 phase2={phase2} benefits={benefits} />
-    )}
+    {c.masterPlan && <MasterPlan masterPlan={phase2.masterPlan} />}
+    <InteractivePlan />
 
-
-    {c.trust && (
-      <Trust trust={trust} />
-    )}
-
-    {c.prices && (
-      <Prices table={phase2.priceTable} offers={offers} labels={labels} />
-    )}
-
-    <InvestmentGuide />
-
-    {c.resale && <ResaleService resale={resale} />}
-
-
-
-    {c.ringRoad && <RingRoad />}
-
-    {c.featuredOffer && (
-      <FeaturedOffer
-        offer={offer}
-        featuredSector={featuredSector}
-        featuredStarting={featuredStarting}
-        showFeaturedPlan={showFeaturedPlan}
-      />
-    )}
-
-    <section class="hp-section hp-tint" aria-labelledby="price-comparison-heading">
+    <section class="hp-section hp-tint hp-schedule-section" aria-labelledby="schedule-heading">
       <div class="hp-wrap">
-        <div class="hp-heading"><p class="hp-kicker">Buyer comparison</p><h2 id="price-comparison-heading">Faisal Town Phase 2 vs B-17, Bahria &amp; DHA</h2><p>Compare full-payment Model Block rates with selected market references by plot size.</p></div>
-        <a class="hp-text-link" href="/faisal-town-phase-2-price-comparison/">Compare residential plot prices</a>
+        <div class="hp-heading">
+          <p class="hp-kicker">Price details</p>
+          <h2 id="schedule-heading">Explore published full-payment schedules</h2>
+          <p>Open a schedule for size-by-size prices. Confirm availability and the complete payable amount for each plot.</p>
+        </div>
+        {c.prices && <details class="hp-schedule"><summary>Sector P / The Caladan prices</summary>
+          <Prices table={phase2.priceTable} offers={offers} labels={labels} />
+        </details>}
+        {c.ringRoad && <details class="hp-schedule"><summary>Sector W / Ring Road Block prices</summary><RingRoad /></details>}
+        {c.featuredOffer && <details class="hp-schedule"><summary>Sector T details</summary>
+          <FeaturedOffer offer={offer} featuredSector={featuredSector} featuredStarting={featuredStarting} showFeaturedPlan={showFeaturedPlan} />
+        </details>}
+        <p><a class="hp-text-link" href="/faisal-town-phase-2-price-comparison/">Compare residential plot prices with B-17, Bahria &amp; DHA</a></p>
       </div>
     </section>
 
-    {c.sectors && (
-      <Sectors
-        sectors={sectors}
-        heading={phase2.sectorsHeading}
-        labels={labels}
-        featuredHref={offer.primaryHref}
-      />
-    )}
-
-
-    {c.budgets && (
-      <Budgets budgets={budgets} rows={budgetRows} />
-    )}
-
-
-    {c.development && (
-      <Development development={phase2.development} />
-    )}
-
-    <InteractivePlan />
-
-    {c.masterPlan && (
-      <MasterPlan masterPlan={phase2.masterPlan} />
-    )}
-
-    {c.buyerSupport && (
-      <BuyerSupport support={support} rows={supportRows} />
-    )}
-
-    {c.buyingProcess && (
-      <BuyingProcess process={process} rows={processRows} />
-    )}
-
-    {c.visitOverseas && (
-      <VisitOverseas assistance={assistance} labels={labels} />
-    )}
-
-    {c.faqs && faqRows.length > 0 && (
-      <Faqs faqs={faqs} rows={faqRows} eyebrow={labels.faqEyebrow} />
-    )}
-
-    {c.buyerGuides && (
-      <BuyerGuides
-        guides={guides}
-        articles={selectedGuides}
-        linkLabel={labels.guideLink}
-      />
-    )}
-
-    {c.phase1 && (
-      <Phase1 phase1={phase1} articles={phase1Articles} />
-    )}
-
-    {c.finalCta && (
-      <FinalCta contact={contact} />
-    )}
+    {c.budgets && <Budgets budgets={budgets} rows={budgetRows} />}
+    <InvestmentGuide />
+    {c.resale && <ResaleService resale={resale} />}
+    {c.development && <Development development={phase2.development} />}
+    {c.aboutPhase2 && <details class="hp-extra hp-wrap"><summary>About Faisal Town Phase 2</summary><AboutPhase2 phase2={phase2} benefits={benefits} /></details>}
+    {c.trust && <details class="hp-extra hp-wrap"><summary>More buyer assurance information</summary><Trust trust={trust} /></details>}
+    {c.buyerSupport && <BuyerSupport support={support} rows={supportRows} />}
+    {c.buyingProcess && <BuyingProcess process={process} rows={processRows} />}
+    {c.visitOverseas && <VisitOverseas assistance={assistance} labels={labels} />}
+    {c.faqs && faqRows.length > 0 && <Faqs faqs={faqs} rows={faqRows} eyebrow={labels.faqEyebrow} />}
+    {c.buyerGuides && <BuyerGuides guides={guides} articles={selectedGuides} linkLabel={labels.guideLink} />}
+    {c.phase1 && <Phase1 phase1={phase1} articles={phase1Articles} />}
+    {c.finalCta && <FinalCta contact={contact} />}
   </main>
-
   <SiteFooter />
-
-  {sticky && (
-    <StickyBar labels={labels} whatsappQuery={hero.primaryWhatsappQuery} />
-  )}
+  {sticky && <StickyBar labels={labels} whatsappQuery={hero.primaryWhatsappQuery} />}
 </BaseLayout>
