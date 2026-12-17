@@ -1,65 +1,45 @@
 ---
 import Cta from "../HomeCta.astro";
 import Photo from "../HomeImage.astro";
-
-const { sectors, heading, labels, featuredHref } = Astro.props;
+const { sectors } = Astro.props;
+const residential = sectors.filter((row: Record<string, string>) => !row.href.includes("commercial"));
+const commercial = sectors.filter((row: Record<string, string>) => row.href.includes("commercial"));
+const letters: Record<string, string> = {
+  "/faisal-town-o-block/": "O", "/faisal-town-p-block/": "P",
+  "/faisal-town-q-block/": "Q", "/faisal-town-r-block/": "R",
+  "/faisal-town-sector-s/": "S", "/faisal-town-sector-t/": "T",
+  "/faisal-town-ring-road-block/": "W",
+};
 ---
-
-<section
-  class="hp-section"
-  id="phase-2-sectors"
-  data-home-section="sectors"
->
+<section class="hp-section hp-tint hp-sector-guide" id="model-blocks" data-home-section="sectors">
   <div class="hp-wrap">
-    <div class="hp-heading">
-      <p class="hp-kicker">
-        {labels.sectorEyebrow}
-      </p>
-
-      <h2>{heading}</h2>
+    <div class="hp-heading" id="phase-2-sectors">
+      <p class="hp-kicker">Residential sector guide</p>
+      <h2>Compare Faisal Town Phase 2 Model Blocks and sectors</h2>
+      <p>Explore Sectors O, P, Q, R, S, T and W in order. Open each guide for its detailed layout and published prices. Plot sizes and current availability vary by sector.</p>
+      <p><a class="hp-text-link" href="#master-plan">See the overall master plan</a> · <a class="hp-text-link" href="#interactive-map">Search the interactive map</a></p>
     </div>
-
-    <div class="hp-card-grid">
-      {sectors.map((row: Record<string, string>, i: number) => (
-        <article
-          class:list={[
-            "hp-sector",
-            {
-              "hp-sector-featured":
-                row.href === featuredHref,
-            },
-          ]}
-        >
-          <Photo src={row.image} alt={row.alt} />
-          {row.image.includes("/illustrations/") && <p class="hp-status">Plot illustration</p>}
-
-          <span class="hp-index">
-            {String(i + 1).padStart(2, "0")}
-          </span>
-
-          <h3>{row.title}</h3>
-
+    <div class="hp-card-grid hp-sector-guide-grid">
+      {residential.map((row: Record<string, string>) => {
+        const letter = letters[row.href];
+        const name = letter ? `Sector ${letter}` : row.title.split("/")[0].trim();
+        return <article class="hp-sector">
+          <figure class="hp-sector-map">
+            <a href={row.href} aria-label={`Open ${name} map and rates`}><Photo src={row.image} alt={row.alt} sizes="(max-width: 680px) 90vw, (max-width: 980px) 44vw, 360px" /></a>
+            <figcaption>{letter === "W" ? "Ring Road Block artwork" : `${name} layout preview`}</figcaption>
+          </figure>
+          <span class="hp-index">{name}</span>
+          <h3>{letter === "W" ? "Sector W / Ring Road Block" : row.title}</h3>
           <p>{row.text}</p>
-
-          <p class="hp-status">
-            {row.status}
-          </p>
-
-          <Cta
-            label={`Check ${row.title.split("/")[0].trim()} Availability`}
-            query={row.query}
-            section="sectors"
-            sector={row.title}
-          />
-
-          <Cta
-            label={`View ${row.title.split("/")[0].trim()} Map & Rates`}
-            href={row.href}
-            section="sectors"
-            secondary
-          />
-        </article>
-      ))}
+          <a class="hp-text-link hp-sector-guide-link" href={row.href}>View {name} map &amp; rates</a>
+          <Cta label="Check availability" query={row.query} section="sectors" sector={name} secondary />
+        </article>;
+      })}
     </div>
+    {commercial.map((row: Record<string, string>) => <div class="hp-commercial-link">
+      <h3>Looking for commercial plots?</h3>
+      <p>Commercial categories and payment terms have a separate guide.</p>
+      <a class="hp-text-link" href={row.href}>View commercial sectors and rates</a>
+    </div>)}
   </div>
 </section>
