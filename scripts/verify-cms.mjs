@@ -47,7 +47,18 @@ for(const id of ['phase-2','prices','interactive-map','phase-2-resale','faqs','c
  assert(html.includes('id="'+id+'"'),'Landing section missing: '+id);
 for(const section of ['main_plot','resale_buyer','resale_seller','site_visit'])
  assert(html.includes('data-source-section="'+section+'"'),'Enquiry source missing: '+section);
-assert(html.includes('class="lh-live-map"'),'Interactive map disclosure missing');
+assert(html.includes('class="ft-live-map"'),'Interactive map disclosure missing');
+assert(html.includes('id="ft-quote-form"'),'Quote form missing');
+assert(html.includes('data-rate-tab="caladan"'),'Sector P rate switch missing');
+assert(html.includes('data-rate-panel="standard"'),'W/T rate schedule missing');
+assert(html.includes('PKR 41.90 Lac'),'Sector P reference missing');
+assert(html.includes('Residential installments are currently unavailable'),'Installment notice missing');
+const paidHtml=fs.readFileSync('dist/lp/ft2-plots/index.html','utf8');
+assert(paidHtml.includes('content="noindex,follow"'),'Paid landing should be noindex');
+for(const item of ['Sell My Faisal Town Plot','/faisal-town-phase-1/','/faisal-town-commercial-sectors/'])
+ assert(!paidHtml.includes(item),'Paid landing contains unrelated navigation: '+item);
+assert(paidHtml.includes('data-source-section="site_visit"'),'Paid visit enquiry missing');
+assert(paidHtml.includes('id="ft-quote-form"'),'Paid quote form missing');
 console.log('PASS: '+count+' JSON entries exposed; landing prices, sector order, map and enquiry sources verified.');
 
 const sectorFixture = {...article, sectorsText: 'Sector Q | Cash | Details | /faisal-town-q-block/'};
