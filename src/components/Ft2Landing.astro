@@ -2,15 +2,18 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Cta from "./HomeCta.astro";
 import Image from "./ResponsiveImage.astro";
+import CommercialCalculator from "./CommercialCalculator.astro";
 import { site, whatsappLink } from "../data/site";
 import { bulkRows } from "../data/homepageBulk";
+import { validateCommercialTerms } from "../data/commercialRates";
 import { pdfHref } from "../data/pdfDownloads";
 import media from "../data/generated/media.json";
 import { budgetRows } from "../data/homepageView";
-import { hero, phase2 } from "../data/homepage";
+import { phase2 } from "../data/homepage";
 import { quoteMessage } from "../scripts/ft2-quote";
 import presentation from "../content/homepage/presentation.json";
 import resale from "../content/homepage/resale.json";
+import commercial from "../content/projects/faisal-town-commercial-sectors.json";
 import o from "../content/projects/faisal-town-o-block.json";
 import p from "../content/projects/faisal-town-p-block.json";
 import q from "../content/projects/faisal-town-q-block.json";
@@ -22,16 +25,6 @@ import "../styles/ft2-landing.css";
 
 const { paid = false } = Astro.props;
 const master = phase2.masterPlan;
-const rows = (data: { priceTableRowsText: string }) => bulkRows(data.priceTableRowsText, ["size", "dimensions", "payment", "price", "note"], "Plot prices").filter(row => /full payment/i.test(row.payment));
-const standard = rows(w);
-const caladan = rows(p);
-const tRows = rows(t);
-const sameWT = standard.length === tRows.length && standard.every((row, i) => ["size", "dimensions", "payment", "price"].every(key => row[key] === tRows[i][key]));
-const displayPrice = (value: string) => {
-  const amount = Number(value.replace(/[^0-9.]/g, ""));
-  return Number.isFinite(amount) && amount > 0 ? "PKR " + (amount / 100000).toFixed(2) + " Lac" : "Ask for price";
-};
-const sizeLabel = (row: Record<string, string>) => row.size + " (" + row.dimensions + " ft)";
 const sectors = [
   { letter: "O", name: "Model Block", page: o, href: "/faisal-town-o-block/" },
   { letter: "P", name: "The Caladan", page: p, href: "/faisal-town-p-block/" },
@@ -41,11 +34,21 @@ const sectors = [
   { letter: "T", name: "Residential plots", page: t, href: "/faisal-town-sector-t/" },
   { letter: "W", name: "Ring Road Block", page: w, href: "/faisal-town-ring-road-block/" },
 ];
-const offers = [
-  { id: "standard", label: sameWT ? "W / T · Ring Road & Sector T" : "W · Ring Road Block", context: sameWT ? "Sector W / Sector T" : "Sector W", rows: standard },
-  ...(!sameWT ? [{ id: "sector-t", label: "Sector T", context: "Sector T", rows: tRows }] : []),
-  { id: "caladan", label: "P · The Caladan", context: "Sector P / The Caladan", rows: caladan },
-];
+const rows = (data: { priceTableRowsText: string }) => bulkRows(data.priceTableRowsText, ["size", "dimensions", "payment", "price", "note"], "Plot prices").filter(row => /full payment/i.test(row.payment));
+const listedRows = (sector: typeof sectors[number]) => rows(sector.page).filter(row =>
+  !["O", "Q", "R", "S"].includes(sector.letter) || row.size !== "5.56 Marla"
+);
+const displayPrice = (value: string) => {
+  const amount = Number(value.replace(/[^0-9.]/g, ""));
+  return Number.isFinite(amount) && amount > 0 ? "PKR " + (amount / 100000).toFixed(2) + " Lac" : "Ask for price";
+};
+const perMarla = (row: Record<string, string>) => {
+  const dimensions = row.dimensions.split(/\s*[×x]\s*/i).map(Number);
+  const marla = dimensions.length === 2 ? dimensions[0] * dimensions[1] / 225 : 0;
+  const amount = Number(row.price.replace(/[^0-9.]/g, ""));
+  return marla > 0 && amount > 0 ? (amount / marla / 100000).toFixed(2) + " Lac" : "—";
+};
+const sizeLabel = (row: Record<string, string>) => row.size + " (" + row.dimensions + " ft)";
 const navigation = bulkRows(presentation.navigationText, ["label", "href"], "Homepage navigation");
 const mapImage = (sector: typeof sectors[number]) => sector.letter === "W" ? "/assets/plans/previews/sector-w-ft-ii.webp" : sector.page.image;
 const mapSrcset = (src: string) => {
@@ -53,26 +56,52 @@ const mapSrcset = (src: string) => {
   return entry?.variants.length ? [...entry.variants.map(v => v.src + " " + v.width + "w"), src + " " + entry.width + "w"].join(", ") : "";
 };
 const planPdf = (letter: string) => pdfHref(letter === "W" ? "/assets/plans/sector-overseas-w-x-ft-ii.pdf" : "/assets/plans/sector-" + letter.toLowerCase() + "-ft-ii.pdf");
-const quoteQuery = hero.primaryWhatsappQuery;
-const visitQuery = "Assalamu Alaikum. I would like to arrange a Faisal Town Phase 2 site visit or overseas video walkthrough. Please share the available arrangements.";
+const quoteQuery = quoteMessage();
+const heroRates = ["5.56 Marla", "8 Marla", "1 Kanal"].map(size => ({
+  size,
+  standard: rows(t).find(row => row.size === size),
+  caladan: rows(p).find(row => row.size === size),
+}));
+const visitQuery = "Assalamu Alaikum. I would like to discuss a Faisal Town Phase 2 site visit or overseas video walkthrough. Please share the arrangements.";
+const enquiryChoices = [
+  { label: "Buy a residential plot", source: "main_plot", query: quoteQuery, budget: true },
+  { label: "Explore commercial plots", source: "commercial_enquiry", query: commercial.rateInquiryQuery, budget: true },
+  { label: "Buy a resale plot", source: "resale_buyer", query: resale.buyerMessage, budget: true },
+  { label: "Sell a plot or file", source: "resale_seller", query: resale.sellerMessage, budget: false },
+  { label: "Arrange a walkthrough", source: "site_visit", query: visitQuery, budget: false },
+];
+const commercialTerms = validateCommercialTerms(commercial.commercialTerms);
+const commercialReviewed = new Date(commercial.reviewed + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const commercialEffective = new Date(commercial.scheduleEffective + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const faqs = [
-  { q: "How should I verify payment instructions?", a: "Confirm the plot or file ownership, outstanding dues, transfer eligibility and official payment instructions directly with the society before paying. Request an itemized quotation and keep your receipts." },
-  { q: "Why does Sector P have a different price?", a: "Sector P / The Caladan has its own published full-payment schedule. The W and T references follow a separate schedule. Exact prices and location charges require confirmation for each plot." },
-  { q: "How can I verify a plot number?", a: "Ask for the exact plot number, a marked layout and a location pin. Check the documents and location with the society before making a payment." },
-  { q: "Can overseas buyers request a walkthrough?", a: "Yes. Ask on WhatsApp for a video walkthrough or help arranging a visit. Verify ownership, dues and transfer requirements independently before proceeding." },
+  { q: "Is residential installment inventory available?", a: "Our residential offers are full-payment or owner resale enquiries. We do not currently offer residential installment inventory. Commercial payment terms are listed separately on the commercial rates page." },
+  { q: "Is Phase 2 approved?", a: "RDA named Faisal Town Phase II in its February 2024 warning and its August 2026 unauthorized or illegal schemes notice. We have not verified a final NOC covering a particular plot. Check the current authority records directly before paying." },
+  { q: "What is included in the published price?", a: "The residential schedule lists development charges as included and PKR 20,000 registration separately. Special-location premiums, taxes, transfer fees and outstanding dues can affect the total. Request an itemized written quote." },
+  { q: "How can I verify a plot or file?", a: "Request the exact plot number, marked location and ownership documents. Check the land, ownership, outstanding dues and transfer eligibility directly with the relevant authority and society before making a payment." },
+  { q: "Can overseas buyers request a walkthrough?", a: "Yes. You can request a video walkthrough or site visit on WhatsApp. Independently check the documents and official payment instructions before proceeding." },
 ];
 const schema = [{ "@type": "FAQPage", mainEntity: faqs.map(item => ({
   "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a }
 })) }];
 ---
-<BaseLayout title={paid ? "Faisal Town Phase 2 Plots | Request a Quote" : hero.seoTitle} description={hero.metaDescription} image={master.image} additionalSchema={schema} bodyClass="ft2" noindex={paid}>
+<BaseLayout title={paid ? "Faisal Town Phase 2 Plots | Prices & Maps" : "Faisal Town Phase 2 Plots & Prices | Near Islamabad"} description="Compare published Faisal Town Phase 2 plot prices, sector layouts and resale guidance near Islamabad. Review the RDA approval warning before paying." image={master.image} additionalSchema={schema} bodyClass="ft2" noindex={paid}>
   <a class="ft-skip" href="#main">Skip to content</a>
   <header class="ft-header">
     <div class="ft-wrap ft-header-inner">
-      {paid
-        ? <div class="ft-brand"><Image src="/assets/faisal-town-ii/original-logo.png" alt="FaisalTown Groups" width="371" height="98" sizes="150px" /></div>
-        : <a class="ft-brand" href="/" aria-label="FaisalTown Groups home"><Image src="/assets/faisal-town-ii/original-logo.png" alt="FaisalTown Groups" width="371" height="98" sizes="150px" /></a>}
-      {!paid && <nav class="ft-nav" aria-label="Main navigation">{navigation.map(item => <a href={item.href}>{item.label}</a>)}</nav>}
+      <a class="ft-brand" href={paid ? "#phase-2" : "/"} aria-label="FaisalTown Groups home"><Image src="/assets/faisal-town-ii/original-logo.png" alt="FaisalTown Groups" width="371" height="98" sizes="150px" /></a>
+      {!paid && <nav class="ft-nav" aria-label="Page navigation">
+        {navigation.map(item => <a href={item.href}>{item.label}</a>)}
+        <a href="#enquire">Enquire</a>
+        <a href="#faqs">FAQ</a>
+      </nav>}
+      {!paid && <details class="ft-mobile-menu" data-mobile-menu>
+        <summary>Menu</summary>
+        <nav aria-label="Mobile page navigation">
+          {navigation.map(item => <a href={item.href}>{item.label}</a>)}
+          <a href="#enquire">Enquire</a>
+          <a href="#faqs">FAQ</a>
+        </nav>
+      </details>}
       <div class="ft-header-actions">
         <Cta label="Call" type="call" section="header" />
         <Cta label="WhatsApp" query={quoteQuery} section="header" />
@@ -83,134 +112,258 @@ const schema = [{ "@type": "FAQPage", mainEntity: faqs.map(item => ({
     <section class="ft-hero" id="phase-2">
       <div class="ft-wrap ft-hero-grid">
         <div class="ft-intro">
-          <h1>Faisal Town Phase 2 Model Blocks</h1>
-          <p class="ft-lead">Residential plots for full payment and owner resale.</p>
-          <p class="ft-description">Compare published prices and sector layouts, then request a plot-number shortlist with complete pricing.</p>
-          <div class="ft-reference">
+          <p class="ft-kicker">Faisal Town Phase 2 · Rawalpindi</p>
+          <h1>Faisal Town Phase 2 plots &amp; prices</h1>
+          <p class="ft-lead">{paid ? "Model Block full-payment prices, sector maps and resale guidance." : "Compare full-payment residential prices, explore sector maps and ask for plot details on WhatsApp."}</p>
+          <p class="ft-identity">FaisalTown Groups is an independent property assistance website. We are not the developer or the official society website.</p>
+          {paid && <div class="ft-reference">
             <span>5.56 Marla · 25 × 50 ft</span>
-            <strong>{displayPrice(standard[0]?.price || "")}</strong>
-            <small>Published reference for Sectors W and T. Confirm current availability and total cost.</small>
-          </div>
-          <p class="ft-availability">Full-payment and resale enquiries are welcome. Residential installments are currently unavailable through our team.</p>
+            <strong>{displayPrice(rows(t)[0]?.price || "")}</strong>
+            <small>Sector T published reference, effective 2 November 2026. Availability and total cost vary by plot.</small>
+          </div>}
+          {!paid && <p class="ft-hero-price"><strong>{displayPrice(heroRates[0].standard?.price || "")}</strong> <span>Sector T · 5.56 Marla published reference</span></p>}
+          <p class="ft-hero-warning"><strong>Approval warning.</strong> RDA listed Faisal Town-II in its August 2026 unauthorized or illegal schemes notice and advises against investing in unapproved schemes. <a href={paid ? "https://rda.gop.pk/ihs" : "#approval-status"}>Review the status.</a> No final NOC has been verified for these plots.</p>
           <div class="ft-intro-actions" id="quote">
-            <Cta label="Message on WhatsApp" query={quoteQuery} section="main_plot" event="quote_enquiry_click" />
-            <a class="ft-text-link" href="#prices">Compare prices <span aria-hidden="true">↓</span></a>
+            <Cta label="Get plot details on WhatsApp" query={quoteQuery} section="main_plot" event="quote_enquiry_click" />
+            <a class="ft-text-link" href="#prices">View prices <span aria-hidden="true">↓</span></a>
+            <a class="ft-text-link" href="#interactive-map">View map <span aria-hidden="true">↓</span></a>
+            {!paid && <a class="ft-text-link" href="#commercial-investor">Commercial &amp; investor rates ↓</a>}
           </div>
+          <p class="ft-urdu"><a href={whatsappLink("Assalam-o-Alaikum. Mujhe Faisal Town Phase 2 mein full-payment ya resale plot chahiye. Meherbani karke available plot numbers, locations aur complete prices share karein.")} data-source-section="main_plot_urdu" data-event="quote_enquiry_click">WhatsApp message in Roman Urdu</a></p>
         </div>
-        <figure class="ft-hero-visual">
-          <a href="#interactive-map" aria-label="Explore the interactive Faisal Town Phase 2 map">
-            <Image src="/assets/faisal-town-ii/hero-masterplan-preview.webp" alt="Illustrated aerial master plan of Faisal Town Phase 2" sizes="(max-width: 760px) 100vw, 50vw" loading="eager" decoding="async" fetchpriority="high" />
+        {!paid && <aside class="ft-quick-rates" aria-label="Residential reference rate card">
+          <div class="ft-quick-heading">
+            <h2>Residential rate card</h2>
+            <p>Full payment · Schedule effective 2 November 2026</p>
+          </div>
+          <div class="ft-quick-table-wrap">
+            <table class="ft-quick-table">
+              <thead><tr><th scope="col">Size</th><th scope="col">Sector T</th><th scope="col">Sector P</th></tr></thead>
+              <tbody>{heroRates.map(row => <tr>
+                <th scope="row">{row.size}{row.standard && <small>{row.standard.dimensions} ft</small>}</th>
+                <td>{row.standard ? displayPrice(row.standard.price) : "—"}</td>
+                <td>{row.caladan ? displayPrice(row.caladan.price) : "—"}</td>
+              </tr>)}</tbody>
+            </table>
+          </div>
+          <p class="ft-quick-note">Sector P is The Caladan. Other sectors have separate listings. These are reference prices, with availability to be confirmed.</p>
+          <a class="ft-text-link" href="#prices">Compare all sectors <span aria-hidden="true">↓</span></a>
+        </aside>}
+        {paid && <figure class="ft-hero-visual">
+          <a href="#interactive-map" aria-label="Explore the Faisal Town Phase 2 map">
+            <Image src="/assets/faisal-town-ii/hero-masterplan-preview.webp" alt="Illustrated aerial master plan of Faisal Town Phase 2" sizes="(max-width: 760px) 100vw, 45vw" loading="eager" decoding="async" fetchpriority="high" />
           </a>
-          <figcaption><span>Phase 2 master plan illustration</span><a href="#interactive-map">Explore map <span aria-hidden="true">↗</span></a></figcaption>
-        </figure>
+          <figcaption><span>Master plan illustration</span><a href="#interactive-map">Explore map ↗</a></figcaption>
+        </figure>}
       </div>
     </section>
+
+    <div class="ft-trust-strip">
+      <div class="ft-wrap">
+        <p><strong>Residential:</strong> Full payment and owner resale. <strong>Commercial:</strong> Separate published payment schedule.</p>
+        {!paid && <a href="/faisal-town-phase-2-price-comparison/">Read the price comparison <span aria-hidden="true">↗</span></a>}
+      </div>
+    </div>
 
     <section class="ft-section" id="prices">
       <div class="ft-wrap">
         <span id="model-blocks" class="ft-anchor"></span><span id="phase-2-sectors" class="ft-anchor"></span><span id="ring-road-block" class="ft-anchor"></span><span id="featured-offer" class="ft-anchor"></span>
-        <div class="ft-section-head"><h2>Compare full-payment prices</h2><p>Published schedules effective 2 November 2026. Plot availability and final payable amounts require confirmation. Choose Ask to open a WhatsApp message for that size.</p></div>
+        <div class="ft-section-head"><p class="ft-kicker">Residential rates</p><h2>Compare prices by sector</h2>
+          <p>Published discounted full-payment schedules with a plot number, effective 2 November 2026. Source sheets reviewed 18 December 2026 for O, P, Q, R, S and T. Listed sizes do not establish current stock.</p></div>
         <div class="ft-price-layout">
           <div class="ft-price-main">
-            <div class="ft-tabs" data-rate-tabs hidden aria-label="Price schedule">
-              {offers.map((offer, index) => <button type="button" data-rate-tab={offer.id} aria-pressed={index === 0 ? "true" : "false"}>{offer.label}</button>)}
+            <div class="ft-tabs" data-rate-tabs hidden role="group" aria-label="Choose a sector price schedule">
+              {sectors.map(sector => <button type="button" data-rate-tab={sector.letter} aria-label={"Sector " + sector.letter + " price schedule"} aria-controls={"rate-" + sector.letter} aria-pressed={sector.letter === "T" ? "true" : "false"}>{sector.letter}</button>)}
             </div>
-            {offers.map(offer => (
-              <div class="ft-rate-panel" data-rate-panel={offer.id}>
-                <h3 class="ft-panel-title">{offer.label}</h3>
-                <div class="ft-table-wrap">
+            {sectors.map(sector => (
+              <div class="ft-rate-panel" id={"rate-" + sector.letter} data-rate-panel={sector.letter}>
+                <h3 class="ft-panel-title">Sector {sector.letter} · {sector.name}</h3>
+                {sector.letter === "W" && <div class="ft-source-warning">
+                  <p>The Ring Road guide and supplied rate card differ. Current Sector W prices remain unverified. Request a written quote for the exact plot.</p>
+                  <a class="ft-text-link" href="/assets/ring-road-block/supplied-rate-sheet.webp">Review the supplied rate card ↗</a>
+                  <Cta label="Ask about Sector W" query={quoteMessage({ context: "Sector W · Ring Road Block" })} section="price_table" sector="Sector W" event="price_enquiry_click" />
+                </div>}
+                {sector.letter !== "W" && <div class="ft-table-wrap">
                   <table class="ft-table">
-                    <thead><tr><th scope="col">Plot size</th><th scope="col">Published price</th><th scope="col"><span class="ft-sr">Enquiry</span></th></tr></thead>
-                    <tbody>{offer.rows.map(row => (
-                      <tr><th scope="row">{row.size}<small>{row.dimensions} ft</small></th><td>{displayPrice(row.price)}</td>
-                        <td><a class="ft-select" href={whatsappLink(quoteMessage({ size: sizeLabel(row), context: offer.context }))}
-                          data-source-section="price_table" data-event="price_enquiry_click" data-plot-size={sizeLabel(row)} data-sector={offer.context}
-                          aria-label={"Message about " + sizeLabel(row) + " in " + offer.label}>Ask</a></td>
+                    <thead><tr><th scope="col">Plot size</th><th scope="col">Reference price</th><th scope="col" class="ft-per-marla">Per Marla*</th><th scope="col"><span class="ft-sr">WhatsApp enquiry</span></th></tr></thead>
+                    <tbody>{listedRows(sector).map(row => (
+                      <tr class:list={{ "ft-example-row": row.size === "8 Marla" }}>
+                        <th scope="row">{row.size}<small>{row.dimensions} ft</small></th>
+                        <td>{displayPrice(row.price)}<small class="ft-mobile-per">~{perMarla(row)} / Marla</small></td><td class="ft-per-marla">{perMarla(row)}</td>
+                        <td><a class="ft-select" href={whatsappLink(quoteMessage({ size: sizeLabel(row), context: "Sector " + sector.letter + " · " + sector.name }))}
+                          data-source-section="price_table" data-event="price_enquiry_click" data-plot-size={sizeLabel(row)} data-sector={"Sector " + sector.letter}
+                          aria-label={"Get " + sizeLabel(row) + " details in Sector " + sector.letter}>Get <span class="ft-select-size">{row.size} </span>details ↗</a></td>
                       </tr>
                     ))}</tbody>
                   </table>
-                </div>
+                </div>}
+                {!paid && <p class="ft-sector-source"><a class="ft-text-link" href={sector.href}>Read the Sector {sector.letter} guide{sector.letter === "W" ? " (prices unverified)" : ""} ↗</a></p>}
               </div>
             ))}
-            <p class="ft-note">Our listed starting size in Sectors O, Q and R is 8 Marla. Confirm current stock and plot numbers.</p>
+            <p class="ft-note">The sheets list PKR 20,000 registration and include development charges. Possible location premiums are 5%, 10% or 15%. Taxes, transfer fees and outstanding dues may also affect the total.</p>
+            <p class="ft-note">*Approximate rate per Marla, calculated from dimensions at 225 sq ft per Marla. Our O, Q, R and S listings start at 8 Marla.</p>
+            <div class="ft-rate-sources">
+              <a href="/assets/rates/shared-sectors-rate-sheet-effective-2026-11-02.jpg">View shared rate sheet ↗</a>
+              <a href="/assets/rates/sector-p-rate-sheet-effective-2026-11-02.jpg">View Sector P rate sheet ↗</a>
+            </div>
           </div>
           <aside class="ft-budgets">
-            <h3>Ask by budget</h3>
-            <p>Choose a range to open a ready-made WhatsApp enquiry.</p>
+            <h3>Enquire by budget</h3>
+            <p>Open a prefilled WhatsApp message with your budget.</p>
             <div class="ft-budget-links">{budgetRows.map(row => <a href={whatsappLink(row.query || quoteMessage({ budget: row.label }))}
               data-source-section="budgets" data-event="budget_click" data-budget-range={row.label}>{row.label}<span aria-hidden="true">↗</span></a>)}</div>
           </aside>
         </div>
-        {!paid && <div class="ft-article-link">
-          <div><span class="ft-kicker">Buyer guide</span><h3>How does Phase 2 compare?</h3></div>
-          <a class="ft-text-link" href="/faisal-town-phase-2-price-comparison/">Compare with B-17, Bahria &amp; DHA <span aria-hidden="true">↗</span></a>
+        {!paid && <div class="ft-article-link" id="price-guide">
+          <div><span class="ft-kicker">Price comparison guide</span><h3>Compare Phase 2 with B-17, Bahria &amp; DHA</h3>
+            <p>Review indicative prices and differences in plot dimensions.</p></div>
+          <a class="ft-text-link" href="/faisal-town-phase-2-price-comparison/">Read the comparison ↗</a>
         </div>}
       </div>
     </section>
 
     <section class="ft-section ft-map-section" id="interactive-map">
       <div class="ft-wrap">
-        <div class="ft-section-head"><h2>Explore the Phase 2 map</h2><p>{paid ? "Compare individual sector plans below." : "Drag to explore, zoom in or search for a plot. Map locations are approximate. Confirm the exact plot with the society."}</p></div>
-        {!paid && <div class="ft-map-frame">
-          <iframe src="https://faisaltownmaps.com/" title="Faisal Town Phase 2 interactive plot map"
-            loading="lazy" allow="geolocation; clipboard-write; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-        </div>}
-        <div class="ft-map-actions">
-          <a class="ft-text-link" href="https://faisaltownmaps.com/" target="_blank" rel="noopener" data-event="master_plan_click" data-source-section="master_plan">Open full map <span aria-hidden="true">↗</span></a>
-          <a class="ft-text-link" href={pdfHref(master.pdf)} data-event="master_plan_click" data-source-section="master_plan">Master plan PDF</a>
-          <Cta label="Ask about a plot" query="Assalamu Alaikum. I am exploring the Faisal Town Phase 2 map. Please share available plots with marked locations and complete prices." section="map_enquiry" event="map_enquiry_click" />
-        </div>
-        <details class="ft-plan-details" id="master-plan" open={paid}>
-          <summary>Explore individual sector plans</summary>
-        <div class="ft-map-grid">
-          <div class="ft-map-content">
-            <nav class="ft-pills ft-sector-buttons" data-sector-buttons aria-label="Choose a sector">
-              {sectors.map(sector => <a href={paid ? planPdf(sector.letter) : sector.href} data-map-sector={sector.letter} data-map-name={sector.name}
-                data-map-image={mapImage(sector)} data-map-srcset={mapSrcset(mapImage(sector))}
-                data-map-href={sector.href} data-map-pdf={planPdf(sector.letter)} aria-label={"Sector " + sector.letter + " layout"}
-                aria-current={sector.letter === "O" ? "true" : undefined}>{sector.letter}</a>)}
-            </nav>
-            <h3 id="ft-map-title">Sector O · Model Block</h3>
-            <p id="ft-map-caption">Sector O layout preview. Confirm the exact plot location before committing.</p>
-            <a id="ft-map-guide" class="ft-text-link" href={sectors[0].href} hidden={paid}>Open sector guide</a>
-            <a id="ft-map-plan" class="ft-text-link" href={planPdf("O")}>Open detailed plan</a>
-            <a id="ft-map-enquiry" class="ft-text-link" href={whatsappLink("Assalamu Alaikum. Please share current Sector O plot options, marked locations and complete prices.")} data-source-section="sector_map" data-sector="Sector O" data-cta-label="Ask about sector">Ask about this sector</a>
+        <div class="ft-section-head"><p class="ft-kicker">Location</p><h2>Interactive Faisal Town Phase 2 map</h2>
+          <p>{paid ? "Zoom and pan the master plan" : "Search plots and explore locations on the interactive map"}, then choose a sector for its detailed layout. Map boundaries are indicative.</p></div>
+        <details class="ft-master-preview" open>
+        <summary>Zoomable master plan</summary>
+        <div class="ft-plan-viewer" data-plan-viewer>
+          <div class="ft-map-toolbar" hidden data-plan-controls>
+            <strong>Master plan</strong>
+            <div><button type="button" data-zoom-out aria-label="Zoom out">−</button><span data-zoom-label aria-live="polite">100%</span><button type="button" data-zoom-in aria-label="Zoom in">+</button><button type="button" data-zoom-reset>Reset</button></div>
           </div>
-          <figure class="ft-map-figure">
-            <a id="ft-map-enlarge" href={planPdf("O")} aria-label="Open detailed Sector O plan"><Image id="ft-map-image" src={sectors[0].page.image} alt="Sector O layout preview" sizes="(max-width: 760px) 90vw, 48vw" loading="lazy" decoding="async" /></a>
-            <figcaption>Tap the plan for detail · Verify boundaries with the society.</figcaption>
-          </figure>
+          <div class="ft-plan-viewport" data-plan-viewport tabindex="0" role="region" aria-label="Master plan. Use scroll or zoom controls to explore.">
+            <div class="ft-plan-surface" data-plan-surface>
+              <Image src="/assets/faisal-town-ii/faisal-town-phase-2-master-plan-preview.webp" alt="Faisal Town Phase 2 master plan showing the planned sector layout" sizes="(max-width: 760px) 95vw, 1000px" loading="lazy" decoding="async" />
+            </div>
+          </div>
+          <p class="ft-map-hint">Use + and − to zoom. Drag or scroll when zoomed in.</p>
         </div>
         </details>
-        <div class="ft-visit">
-          <div><h3>Visit or request a video walkthrough</h3><p>Overseas buyers can request a remote walkthrough of a shortlisted plot.</p></div>
-          <Cta label="Arrange a visit" query={visitQuery} section="site_visit" event="site_visit_click" />
+        {!paid && <details class="ft-live-map" open>
+          <summary>Search individual plots on the live map</summary>
+          <div class="ft-map-frame"><iframe src="https://faisaltownmaps.com/" title="Faisal Town Phase 2 live interactive plot map" loading="lazy" allow="geolocation; clipboard-write; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+          <p class="ft-note">If the embedded search does not load, <a class="ft-text-link" href="https://faisaltownmaps.com/" target="_blank" rel="noopener" data-event="master_plan_click" data-source-section="master_plan">open the live map in a new tab ↗</a>.</p>
+        </details>}
+        <div class="ft-map-actions">
+          <a class="ft-text-link" href={pdfHref(master.pdf)} data-event="master_plan_click" data-source-section="master_plan">Master plan PDF ↗</a>
         </div>
-
+        <div class="ft-sector-plan" id="master-plan">
+          <h3>Sector layouts</h3>
+          <nav class="ft-pills ft-sector-buttons" data-sector-buttons aria-label="Choose a sector">
+            {sectors.map(sector => <a href={paid ? planPdf(sector.letter) : sector.href} data-map-sector={sector.letter} data-map-name={sector.name}
+              data-map-image={mapImage(sector)} data-map-srcset={mapSrcset(mapImage(sector))}
+              data-map-href={sector.href} data-map-pdf={planPdf(sector.letter)} aria-label={"Sector " + sector.letter + " layout"}
+              aria-current={sector.letter === "O" ? "true" : undefined}>{sector.letter}</a>)}
+          </nav>
+          <div class="ft-map-grid">
+            <div class="ft-map-content">
+              <h3 id="ft-map-title" aria-live="polite">Sector O · Model Block</h3>
+              <p id="ft-map-caption">Sector O layout preview. Confirm the exact plot location before committing.</p>
+              <a id="ft-map-guide" class="ft-text-link" href={sectors[0].href} hidden={paid}>Open sector guide</a>
+              <a id="ft-map-plan" class="ft-text-link" href={planPdf("O")}>Open detailed plan</a>
+              <a id="ft-map-enquiry" class="ft-text-link" href={whatsappLink("Assalamu Alaikum. Please share current Sector O plot options, marked locations and complete prices.")} data-source-section="sector_map" data-sector="Sector O">Ask about this sector</a>
+            </div>
+            <figure class="ft-map-figure">
+              <a id="ft-map-enlarge" href={planPdf("O")} aria-label="Open detailed Sector O plan"><Image id="ft-map-image" src={sectors[0].page.image} alt="Sector O layout preview" sizes="(max-width: 760px) 90vw, 55vw" loading="lazy" decoding="async" /></a>
+              <figcaption>Sector plan · Tap to open the detailed layout</figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="ft-visit">
+          <div><h3>Site visits and overseas walkthroughs</h3><p>Request a visit or a video walkthrough of a shortlisted location.</p></div>
+          <Cta label="Arrange a walkthrough" query={visitQuery} section="site_visit" event="site_visit_click" />
+        </div>
       </div>
     </section>
 
-    {!paid && <section class="ft-section" id="phase-2-resale">
+    {!paid && <section class="ft-section ft-commercial-section" id="commercial-investor">
       <div class="ft-wrap">
-        <div class="ft-section-head"><h2>Owner resale options</h2><p>Resale plots and files are offered by existing owners. Prices, dues and transfer eligibility are checked individually.</p></div>
+        <div class="ft-section-head">
+          <h2>Commercial &amp; investor plots</h2>
+          <p>The published schedule lists {commercialTerms.downPercent}% down and {commercialTerms.months} monthly installments, with separate discounts for other payment options. Explore an indicative estimate below.</p>
+        </div>
+        <div class="ft-payment-summary">
+          <span><strong>{commercialTerms.downPercent}%</strong> down</span>
+          <span><strong>{commercialTerms.months}</strong> monthly installments</span>
+          <span><strong>{commercialTerms.lumpDiscountPercent}%</strong> lump-sum discount</span>
+        </div>
+        <div class="commercial-page ft-inline-calculator"><CommercialCalculator page={commercial} /></div>
+        <div class="ft-rate-sources">
+          <a href="/faisal-town-commercial-sectors/">View the full commercial rate list ↗</a>
+          <a href="/commercial-rate-summary.pdf" download data-event="commercial_rate_summary_download" data-source-section="homepage_commercial">Download rate summary (PDF) ↗</a>
+        </div>
+        <p class="ft-note">Schedule effective {commercialEffective} · Website reviewed {commercialReviewed}. Current terms and approval require independent confirmation.</p>
+      </div>
+    </section>}
+
+    {!paid && <section class="ft-section" id="buyer-checks">
+      <div class="ft-wrap">
+        <div class="ft-section-head"><p class="ft-kicker">Buyer and investor information</p><h2>Review the details before buying</h2></div>
+        <ol class="ft-check-steps">
+          <li><strong>Shortlist</strong><span>Choose a size and sector.</span></li>
+          <li><strong>Locate</strong><span>Request a plot number and marked plan.</span></li>
+          <li><strong>Verify</strong><span>Check ownership, dues and approval directly.</span></li>
+          <li><strong>Pay carefully</strong><span>Confirm official instructions and keep receipts.</span></li>
+        </ol>
+        <div class="ft-info-grid">
+          <article id="approval-status">
+            <h3>Approval status</h3>
+            <p>RDA named Faisal Town Phase II in its February 2024 warning and listed Faisal Town-II in its August 2026 unauthorized or illegal schemes notice. We have not verified a final NOC covering the plots shown.</p>
+            <p>Check the exact land and current status directly with the relevant authority before paying. An application under process is not approval.</p>
+            <a class="ft-text-link" href="https://rda.gop.pk/downloads">RDA public notices ↗</a> ·
+            <a class="ft-text-link" href="https://pub-480f7399580a4e4496490b6a8bd298f6.r2.dev/latest_news_docs/0267d21a-03bd-4182-bae3-9a1fe2eaa474-publicNotice_phs.pdf">August 2026 notice (PDF) ↗</a> ·
+            <a class="ft-text-link" href="https://rda.gop.pk/wp-content/uploads/2024/02/160224.pdf">2024 warning ↗</a>
+          </article>
+          <article>
+            <h3>Investment due diligence</h3>
+            <p>Compare plot dimensions, road access and development on the ground. Ask for dated site evidence, a marked plan, ownership documents and written transfer requirements.</p>
+            <p>Price movement, future returns and possession timelines have not been verified. Confirm payment instructions and dues with the society.</p>
+          </article>
+        </div>
+        <div class="ft-evidence">
+          <figure>
+            <Image src="/assets/faisal-town-ii/phase2-work-progress.jpeg" alt="Project-supplied image of earthmoving equipment at a Phase 2 work site" sizes="(max-width: 760px) 90vw, 280px" loading="lazy" decoding="async" />
+            <figcaption>Project-supplied image dated 27 January 2026. Conditions may have changed.</figcaption>
+          </figure>
+          <div class="ft-developer"><h3>Developer background</h3><p>Faisal Town Group describes Phase 1 and Faisal Hills among its earlier projects. The group identifies Zedem International in its Phase 1 and Faisal Hills material. This history does not establish approval or possession for Phase 2.</p><a class="ft-text-link" href="https://faisaltown.org.pk/faisal-town-1/">Phase 1 background ↗</a> · <a class="ft-text-link" href="https://faisaltown.org.pk/faisal-hills/">Faisal Hills background ↗</a></div>
+        </div>
+        <p class="ft-note">Residential installment inventory is currently unavailable through our team. Commercial payment schedules are listed separately. Resale prices depend on the owner and plot.</p>
+      </div>
+    </section>}
+
+    {!paid && <section class="ft-section ft-resale-section" id="phase-2-resale">
+      <div class="ft-wrap">
+        <div class="ft-section-head"><p class="ft-kicker">Owner resale</p><h2>Buy or sell a resale plot</h2><p>These options are offered by existing owners. Price and transfer eligibility vary by plot.</p></div>
         <div class="ft-resale-grid">
           <article><h3>Buy a resale plot</h3><p>Share your preferred size, sector and budget for a shortlist.</p><Cta label={resale.buyerCta} query={resale.buyerMessage} whatsappPhone={resale.whatsappPhone} section="resale_buyer" event="resale_buyer" /></article>
-          <article><h3>Sell your existing plot</h3><p>Discuss your plot or file and possible buyer enquiries. Direct purchase depends on assessment.</p><Cta label={resale.sellerCta} query={resale.sellerMessage} whatsappPhone={resale.whatsappPhone} section="resale_seller" event="resale_seller" /></article>
+          <article><h3>Sell your existing plot</h3><p>Discuss your plot or file and potential buyers. Direct purchase depends on assessment.</p><Cta label={resale.sellerCta} query={resale.sellerMessage} whatsappPhone={resale.whatsappPhone} section="resale_seller" event="resale_seller" /></article>
         </div>
-        <a class="ft-text-link" href={resale.detailHref}>Read the resale process</a>
+        <a class="ft-text-link" href={resale.detailHref}>Read the resale process ↗</a>
       </div>
     </section>}
 
-    {!paid && <section class="ft-background">
+    {!paid && <section class="ft-section ft-enquire" id="enquire">
       <div class="ft-wrap">
-        <h2>Developer background</h2>
-        <p class="ft-developer">Faisal Town Group lists Phase 1 and Faisal Hills among its earlier developments. Faisal Hills is described as a Zedem International development. <a href="https://faisaltown.org.pk/about-us/" rel="noopener">Developer background</a> · <a href="https://faisaltown.org.pk/faisal-hills/" rel="noopener">Faisal Hills</a>.</p>
+        <div class="ft-section-head"><h2>Prepare a WhatsApp enquiry</h2><p>Choose a topic and, if useful, a budget. Your message opens in WhatsApp for you to review and send.</p></div>
+        <div class="ft-enquiry-picker" data-enquiry-picker>
+          <div class="ft-enquiry-fields" data-enquiry-fields hidden>
+            <label>Enquiry topic
+              <select data-enquiry-topic>{enquiryChoices.map(choice => <option value={choice.source} data-query={choice.query} data-budget-enabled={String(choice.budget)}>{choice.label}</option>)}</select>
+            </label>
+            <label data-enquiry-budget-label>Budget (optional)
+              <select data-enquiry-budget><option value="">No budget selected</option>{budgetRows.map(row => <option value={row.label}>{row.label}</option>)}</select>
+            </label>
+            <label class="ft-enquiry-check" data-enquiry-walkthrough-label><input data-enquiry-walkthrough type="checkbox" /> Request a site or video walkthrough</label>
+          </div>
+          <a class="hp-button hp-whatsapp" data-enquiry-link href={whatsappLink(quoteQuery)} data-source-section="main_plot" data-event="quote_enquiry_click">Open WhatsApp</a>
+        </div>
       </div>
     </section>}
-
     <section class="ft-section ft-faq" id="faqs">
       <div class="ft-wrap">
-        <div class="ft-section-head"><h2>Before you decide</h2></div>
+        <div class="ft-section-head"><p class="ft-kicker">Common questions</p><h2>Before you decide</h2></div>
         <div class="ft-questions">{faqs.map(item => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
       </div>
     </section>
@@ -220,12 +373,14 @@ const schema = [{ "@type": "FAQPage", mainEntity: faqs.map(item => ({
       <div class="ft-footer-top"><div><h2>Talk to FaisalTown Groups</h2><p>Independent property information and buyer assistance.</p></div>
         <div class="ft-footer-actions"><a href={"tel:" + site.phoneDial} data-source-section="footer">Call {site.phoneDisplay}</a><Cta label="WhatsApp" query={quoteQuery} section="footer" /></div>
       </div>
-      {!paid && <nav aria-label="More property resources"><a href="/faisal-town-phase-2/">Phase 2 guide</a><a href="/faisal-town-phase-1/">Phase 1</a><a href="/faisal-town-commercial-sectors/">Commercial rates</a><a href="/articles/">Buyer guides</a><a href="/articles/faisal-town-ii-master-plan/">Master plan guide</a><a href="/faisal-town-phase-2-price-comparison/">Price comparison</a></nav>}
+      {!paid && <nav aria-label="More property resources"><a href="/faisal-town-phase-2/">Phase 2 guide</a><a href="/faisal-town-commercial-sectors/">Commercial rates</a><a href="/articles/">Buyer guides</a><a href="/articles/faisal-town-ii-master-plan/">Master plan guide</a><a href="/faisal-town-phase-2-price-comparison/">Price comparison</a></nav>}
       <p>{site.officeAddress && <>{site.officeAddress} · </>}{site.businessHours && <>{site.businessHours} · </>}Verify ownership and payment instructions with the society before paying. <a href="/privacy-policy/">Privacy</a> · <a href="/disclaimer/">Disclaimer</a></p>
       <small>© {new Date().getFullYear()} FaisalTown Groups</small>
     </div>
   </footer>
-  <script>
-    import "../scripts/ft2-landing";
-  </script>
+  <div class="ft-mobile-actions" aria-label="Contact options">
+    <Cta label="Call" type="call" section="mobile_bar" />
+    <Cta label="WhatsApp" query={quoteQuery} section="mobile_bar" />
+  </div>
+  <script>import "../scripts/ft2-landing";</script>
 </BaseLayout>

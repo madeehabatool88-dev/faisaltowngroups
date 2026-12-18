@@ -1,4 +1,5 @@
 import { normalizeProject } from './projectBulk';
+import type { CommercialTerms } from './commercialRates';
 
 export type LandingPage = {
   slug: string;
@@ -46,6 +47,8 @@ export type LandingPage = {
   secondaryEvent?: string;
   updated: string;
   reviewed: string;
+  scheduleEffective?: string;
+  commercialTerms?: CommercialTerms;
   highlights: Array<{ label: string; value: string }>;
   rateSheetImage?: string;
   rateSheetAlt?: string;

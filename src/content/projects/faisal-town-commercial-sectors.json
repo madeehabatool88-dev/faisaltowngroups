@@ -16,8 +16,8 @@
   "imageCaption": "Use the project plan for orientation, then request a current commercial location plan for your preferred category.",
   "primaryCta": "Get Commercial Plot Availability",
   "secondaryCta": "Ask for a Marked Commercial Location",
-  "updated": "2026-11-06",
-  "reviewed": "2026-11-06",
+  "updated": "2026-12-18",
+  "reviewed": "2026-12-18",
   "quickAnswerLabel": "Commercial Rates",
   "quickAnswerHeading": "Rates by plot category",
   "quickAnswer": "Compare current listed rates for shopping centers, Markaz, boulevard, mixed-use and apartment plots, hotels, educational institutes, hospitals and filling stations. The schedule is effective 2 November 2026; ask for a marked location and itemized quotation for your selected category.",
@@ -29,7 +29,7 @@
   "rateDetailsText": "Commercial Shopping Center | B+G+03 | Corner | — | — | PKR 127,000 / sq. yd.\nCommercial Shopping Center | B+G+03 | Non-Corner | — | — | PKR 115,000 / sq. yd.\nCommercial Markaz | B+G+06 | Corner | — | — | PKR 146,000 / sq. yd.\nCommercial Markaz | B+G+06 | Non-Corner | — | — | PKR 132,000 / sq. yd.\nCommercial Boulevard | B+G+06 | Corner | — | — | PKR 177,000 / sq. yd.\nCommercial Boulevard | B+G+06 | Non-Corner | — | — | PKR 161,000 / sq. yd.\nCommercial 2K to 4K | B+G+08 | Corner | — | — | PKR 130,000 / sq. yd.\nCommercial 2K to 4K | B+G+08 | Non-Corner | — | — | PKR 118,000 / sq. yd.\nCommercial above 4K to 8K | B+G+14 | Corner | — | — | PKR 105,000 / sq. yd.\nCommercial above 4K to 8K | B+G+14 | Non-Corner | — | — | PKR 95,000 / sq. yd.\nMixed Use Commercial above 8K to 12K | B+G+22 | Corner | — | — | PKR 96,000 / sq. yd.\nMixed Use Commercial above 8K to 12K | B+G+22 | Non-Corner | — | — | PKR 87,000 / sq. yd.\nApartment Plot 4K to 5K | B+G+10 | Corner | — | — | PKR 57,000 / sq. yd.\nApartment Plot 4K to 5K | B+G+10 | Non-Corner | — | — | PKR 52,000 / sq. yd.\nApartment Plot above 5K to 12K | B+G+16 | Corner | — | — | PKR 52,000 / sq. yd.\nApartment Plot above 5K to 12K | B+G+16 | Non-Corner | — | — | PKR 47,000 / sq. yd.\nHotel | B+G+16 | Corner | — | — | PKR 60,000 / sq. yd.\nEducational Institute | B+G+04 | Corner | — | — | PKR 25,000 / sq. yd.\nHospital | B+G+04 | Corner | — | — | PKR 22,500 / sq. yd.\nFilling Station | G+1 | Corner | — | — | PKR 55,000 / sq. yd.",
   "rateConditions": "The schedule states development charges are included except Sui Gas. Registration fee is PKR 60,000 and non-refundable. Boulevard-facing plots along 100 to 350 ft roads carry a 5% additional cost. Confirm the complete amount for your selected plot.",
   "rateInquiryLabel": "Request Current Commercial Availability",
-  "rateInquiryQuery": "Please send current Faisal Town Phase 2 commercial plot availability. I am interested in ___ category and corner/non-corner status. Please mark the location and confirm rate per square yard, applicable discounts, payment terms, registration and the complete payable amount.",
+  "rateInquiryQuery": "Assalamu Alaikum. Please share the current Faisal Town Phase 2 commercial options, marked locations, applicable rates, approval status and an itemized written quotation.",
   "body": "## Commercial plot categories in Faisal Town Phase 2\n\nChoose from shopping centers, commercial Markaz, boulevard plots, commercial plots by area range, mixed-use and apartment plots, hotels, educational institutes, hospitals and filling stations. The rate table lists the scheduled floor configuration and rate per square yard. Corner and non-corner rates are shown separately where provided.\n\n## Commercial rates and payment options\n\nThe published schedule lists a 25% down payment followed by 48 monthly installments over four years. It also lists a 15% special discount for lump-sum payment with application, or a 6% special discount with 50% payment at application. Ask for a written quotation confirming which option applies to your chosen category and plot.\n\n## Registration and other charges\n\nThe schedule lists a non-refundable registration fee of PKR 60,000. Development charges are included except Sui Gas. Boulevard-facing plots along 100 to 350 ft roads carry a 5% additional cost. Request an itemized breakdown, including applicable taxes and any location charges, before booking.\n\n## Floor configurations and possession\n\nThe listed floor configurations are subject to applicable building by-laws and authority requirements. The schedule states that physical possession follows completion of development work and payment in full. Confirm the terms for your selected plot in writing.\n\n## Request a commercial plot shortlist\n\nShare your preferred category, plot size, corner preference and budget. Ask for current availability, a marked location plan, the applicable payment option and the complete payable amount.",
   "bulletsText": "Choose a commercial category | Compare Markaz, boulevard, mixed-use, apartment and other listed plot types.\nCompare corner status | Check the applicable corner or non-corner rate per square yard.\nReview payment choices | Request the written 48-month schedule or confirmation of an applicable payment discount.\nGet an itemized quotation | Confirm registration, Sui Gas, boulevard premium, taxes and other applicable charges.",
   "highlightsText": "Rate unit | PKR per square yard\nDown payment | 25% with application\nInstallment schedule | 48 monthly installments (4 years)\nRegistration | PKR 60,000 (non-refundable)\nDevelopment charges | Included except Sui Gas",
@@ -55,5 +55,15 @@
   "installmentRowsText": "",
   "rateSheetImage": "",
   "rateSheetAlt": "",
-  "downloadsText": ""
+  "downloadsText": "",
+  "scheduleEffective": "2026-11-02",
+  "commercialTerms": {
+    "downPercent": 25,
+    "months": 48,
+    "lumpDiscountPercent": 15,
+    "partialPaymentPercent": 50,
+    "partialDiscountPercent": 6,
+    "registrationFee": 60000,
+    "boulevardPremiumPercent": 5
+  }
 }
