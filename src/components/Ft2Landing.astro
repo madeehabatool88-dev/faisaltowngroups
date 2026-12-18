@@ -75,7 +75,7 @@ const commercialReviewed = new Date(commercial.reviewed + "T00:00:00Z").toLocale
 const commercialEffective = new Date(commercial.scheduleEffective + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const faqs = [
   { q: "Is residential installment inventory available?", a: "Our residential offers are full-payment or owner resale enquiries. We do not currently offer residential installment inventory. Commercial payment terms are listed separately on the commercial rates page." },
-  { q: "Is Phase 2 approved?", a: "RDA named Faisal Town Phase II in its February 2024 warning and its August 2026 unauthorized or illegal schemes notice. We have not verified a final NOC covering a particular plot. Check the current authority records directly before paying." },
+  { q: "Is Phase 2 approved?", a: "Public notices have listed Phase 2 as unauthorized. An application has been reported as in process, and we have not verified a final NOC covering a particular plot. Check current authority records directly before paying." },
   { q: "What is included in the published price?", a: "The residential schedule lists development charges as included and PKR 20,000 registration separately. Special-location premiums, taxes, transfer fees and outstanding dues can affect the total. Request an itemized written quote." },
   { q: "How can I verify a plot or file?", a: "Request the exact plot number, marked location and ownership documents. Check the land, ownership, outstanding dues and transfer eligibility directly with the relevant authority and society before making a payment." },
   { q: "Can overseas buyers request a walkthrough?", a: "Yes. You can request a video walkthrough or site visit on WhatsApp. Independently check the documents and official payment instructions before proceeding." },
@@ -84,7 +84,7 @@ const schema = [{ "@type": "FAQPage", mainEntity: faqs.map(item => ({
   "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a }
 })) }];
 ---
-<BaseLayout title={paid ? "Faisal Town Phase 2 Plots | Prices & Maps" : "Faisal Town Phase 2 Plots & Prices | Near Islamabad"} description="Compare published Faisal Town Phase 2 plot prices, sector layouts and resale guidance near Islamabad. Review the RDA approval warning before paying." image={master.image} additionalSchema={schema} bodyClass="ft2" noindex={paid}>
+<BaseLayout title={paid ? "Faisal Town Phase 2 Plots | Prices & Maps" : "Faisal Town Phase 2 Plots & Prices | Near Islamabad"} description="Compare published Faisal Town Phase 2 plot prices, sector layouts and resale guidance near Islamabad. Review the approval status before paying." image={master.image} additionalSchema={schema} bodyClass="ft2" noindex={paid}>
   <a class="ft-skip" href="#main">Skip to content</a>
   <header class="ft-header">
     <div class="ft-wrap ft-header-inner">
@@ -122,7 +122,7 @@ const schema = [{ "@type": "FAQPage", mainEntity: faqs.map(item => ({
             <small>Sector T published reference, effective 2 November 2026. Availability and total cost vary by plot.</small>
           </div>}
           {!paid && <p class="ft-hero-price"><strong>{displayPrice(heroRates[0].standard?.price || "")}</strong> <span>Sector T · 5.56 Marla published reference</span></p>}
-          <p class="ft-hero-warning"><strong>Approval warning.</strong> RDA listed Faisal Town-II in its August 2026 unauthorized or illegal schemes notice and advises against investing in unapproved schemes. <a href={paid ? "https://rda.gop.pk/ihs" : "#approval-status"}>Review the status.</a> No final NOC has been verified for these plots.</p>
+          <p class="ft-hero-warning"><strong>Approval status.</strong> Public notices have listed Phase 2 as unauthorized. No final NOC has been verified for these plots. <a href={paid ? "https://pub-480f7399580a4e4496490b6a8bd298f6.r2.dev/latest_news_docs/0267d21a-03bd-4182-bae3-9a1fe2eaa474-publicNotice_phs.pdf" : "#approval-status"}>Review the status.</a></p>
           <div class="ft-intro-actions" id="quote">
             <Cta label="Get plot details on WhatsApp" query={quoteQuery} section="main_plot" event="quote_enquiry_click" />
             <a class="ft-text-link" href="#prices">View prices <span aria-hidden="true">↓</span></a>
@@ -310,11 +310,9 @@ const schema = [{ "@type": "FAQPage", mainEntity: faqs.map(item => ({
         <div class="ft-info-grid">
           <article id="approval-status">
             <h3>Approval status</h3>
-            <p>RDA named Faisal Town Phase II in its February 2024 warning and listed Faisal Town-II in its August 2026 unauthorized or illegal schemes notice. We have not verified a final NOC covering the plots shown.</p>
-            <p>Check the exact land and current status directly with the relevant authority before paying. An application under process is not approval.</p>
-            <a class="ft-text-link" href="https://rda.gop.pk/downloads">RDA public notices ↗</a> ·
-            <a class="ft-text-link" href="https://pub-480f7399580a4e4496490b6a8bd298f6.r2.dev/latest_news_docs/0267d21a-03bd-4182-bae3-9a1fe2eaa474-publicNotice_phs.pdf">August 2026 notice (PDF) ↗</a> ·
-            <a class="ft-text-link" href="https://rda.gop.pk/wp-content/uploads/2024/02/160224.pdf">2024 warning ↗</a>
+            <p>Public notices have listed Phase 2 as unauthorized. We have not verified a final NOC covering the plots shown.</p>
+            <p>An application has been reported as in process. Check the exact land and current status directly with the relevant authority before paying.</p>
+            <a class="ft-text-link" href="https://pub-480f7399580a4e4496490b6a8bd298f6.r2.dev/latest_news_docs/0267d21a-03bd-4182-bae3-9a1fe2eaa474-publicNotice_phs.pdf">Public notice (PDF) ↗</a>
           </article>
           <article>
             <h3>Investment due diligence</h3>
@@ -374,6 +372,7 @@ const schema = [{ "@type": "FAQPage", mainEntity: faqs.map(item => ({
         <div class="ft-footer-actions"><a href={"tel:" + site.phoneDial} data-source-section="footer">Call {site.phoneDisplay}</a><Cta label="WhatsApp" query={quoteQuery} section="footer" /></div>
       </div>
       {!paid && <nav aria-label="More property resources"><a href="/faisal-town-phase-2/">Phase 2 guide</a><a href="/faisal-town-commercial-sectors/">Commercial rates</a><a href="/articles/">Buyer guides</a><a href="/articles/faisal-town-ii-master-plan/">Master plan guide</a><a href="/faisal-town-phase-2-price-comparison/">Price comparison</a></nav>}
+      <p><strong>NOC status.</strong> An application has been reported as in process. Final approval has not been verified. Confirm the status of the exact land with the relevant authority before paying.</p>
       <p>{site.officeAddress && <>{site.officeAddress} · </>}{site.businessHours && <>{site.businessHours} · </>}Verify ownership and payment instructions with the society before paying. <a href="/privacy-policy/">Privacy</a> · <a href="/disclaimer/">Disclaimer</a></p>
       <small>© {new Date().getFullYear()} FaisalTown Groups</small>
     </div>

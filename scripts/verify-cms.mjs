@@ -65,7 +65,9 @@ assert(!html.includes('id="ft-quote-form"') && !html.includes('name="customerNam
 assert(html.includes('href="/faisal-town-phase-2-price-comparison/"'),'Price comparison article missing');
 assert(html.includes('PKR 41.90 Lac'),'Sector P reference missing');
 assert(html.includes('Residential installment inventory is currently unavailable'),'Installment notice missing');
-assert(html.includes('unauthorized or illegal schemes notice'),'Approval warning missing');
+assert(html.includes('Public notices have listed Phase 2 as unauthorized'),'Approval warning missing');
+assert(html.includes('An application has been reported as in process') && html.includes('Final approval has not been verified'),'NOC status qualification missing');
+assert(!/\bRDA\b|rda\.gop\.pk/i.test(html),'Named authority references remain on the homepage');
 assert(html.includes('View Sector P rate sheet'),'Source sheet missing');
 for (const marker of ['class="ft-quick-rates"','Residential rate card','id="commercial-investor"','href="/faisal-town-commercial-sectors/"','Commercial &amp; investor rates','Website reviewed','data-commercial-calculator','data-boulevard','data-premium-row'])
  assert(html.includes(marker),'Homepage commercial entry missing: '+marker);
