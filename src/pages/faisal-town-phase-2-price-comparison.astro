@@ -1,7 +1,7 @@
 ---
 import ContentLayout from "../layouts/ContentLayout.astro";
 import { whatsappLink } from "../data/site";
-const query = "Assalamu Alaikum. I am comparing Faisal Town Phase 2 Model Block plots. My preferred size is ___ and budget is ___. Please share current plot numbers, location and the complete full-payment quotation.";
+const query = "Assalamu Alaikum. I am comparing Faisal Town Phase 2 Model Block plots. Please share current plot numbers, marked locations and the complete full-payment quotation.";
 const rows = [
   { size: "5.56 Marla", area: "139 sq yd · 25 × 50 ft", ft: "33.80 lac", b17: "62–77 lac", bahria: "36–110 lac", dha: "38–40 lac · 125 sq yd" },
   { size: "8 Marla", area: "200 sq yd · 30 × 60 ft", ft: "46.50 lac", b17: "75–110 lac", bahria: "65–100 lac", dha: "60–65 lac · 200 sq yd" },
@@ -12,6 +12,10 @@ const rows = [
 ---
 <ContentLayout title="Faisal Town Phase 2 vs B-17, Bahria & DHA Islamabad | Plot Prices" description="Compare Faisal Town Phase 2 Model Block full-payment plot rates with indicative Multi Gardens B-17, Bahria Town Phase 8 and DHA Islamabad benchmarks by size." eyebrow="Property Price Comparison" heading="Faisal Town Phase 2 vs B-17, Bahria Town & DHA Islamabad" subheading="Compare Model Block full-payment rates with selected market asking ranges and DHA valuation benchmarks. Check plot sizes, location and complete costs before choosing." heroBackgroundImage="" primaryLabel="Compare Plots on WhatsApp" primaryMessage={query} secondaryLabel="Ask for a Marked Plan" secondaryMessage="Assalamu Alaikum. Please share the Faisal Town Phase 2 Model Block plan and current available plot locations.">
   <article class="comparison">
+    <aside class="summary approval-note">
+      <strong>Approval warning</strong>
+      <p>RDA listed Faisal Town-II in its August 2026 notice on unauthorized or illegal schemes. We have not verified a final NOC covering these plots. Check the current status of the exact land with the authority before paying. <a href="https://rda.gop.pk/downloads">Read RDA public notices</a>.</p>
+    </aside>
     <aside class="summary">
       <strong>At a glance</strong>
       <p>The Faisal Town Phase 2 shared Model Block schedule lists 5.56 Marla at PKR 33.80 lac and 10.89 Marla at PKR 61.50 lac on full payment with plot number. The schedule is effective 2 November 2026. Confirm availability and the itemized total for the exact plot.</p>
@@ -70,6 +74,7 @@ const rows = [
   .comparison p { margin: 0 0 14px; }
   .comparison a { color: #65152b; text-decoration: underline; text-underline-offset: 3px; }
   .summary, .cards > div { background: #faf4e9; border: 1px solid #e7d9c0; border-radius: 12px; padding: 20px; }
+  .approval-note { border-left: 4px solid #986420; margin-bottom: 14px; }
   .summary strong { color: #501323; font-size: 1.2rem; }
   .summary p, .cards p { margin: 8px 0 0; }
   .mobile-cards { display: none; }
