@@ -8,107 +8,44 @@ function element(dataset = {}) {
   const handlers = {};
   const attributes = {};
   return {
-    dataset, style: {}, hidden: false, disabled: false, textContent: "",
-    classList: { toggle() {}, add() {}, remove() {} },
+    dataset, hidden: false,
     setAttribute(key, value) { attributes[key] = value; },
     getAttribute(key) { return attributes[key] ?? null; },
-    removeAttribute(key) { delete attributes[key]; },
     addEventListener(type, handler) { handlers[type] = handler; },
     trigger(type, event = {}) { handlers[type]?.(event); },
   };
 }
 
-test("sector price schedules switch without duplicating map controls", () => {
-  const buttons = ["O", "P", "T", "W"].map(letter => {
-    const button = element({ rateTab: letter });
+const source = stripTypeScriptTypes(fs.readFileSync(new URL("../src/scripts/ft2-landing.ts", import.meta.url), "utf8"));
+
+test("sector map selector shows one layout and keeps selection accessible", () => {
+  const buttons = [..."OPQRSTW"].map(letter => {
+    const button = element({ sectorMap: letter });
     button.setAttribute("aria-pressed", String(letter === "T"));
     return button;
   });
-  const panels = buttons.map(button => element({ ratePanel: button.dataset.rateTab }));
-  const tabs = element();
-  tabs.querySelectorAll = () => buttons;
-  const document = {
-    querySelector: selector => selector === "[data-rate-tabs]" ? tabs : null,
-    querySelectorAll: () => panels,
-  };
-  const source = fs.readFileSync(new URL("../src/scripts/ft2-landing.ts", import.meta.url), "utf8")
-    .replace(/^import .*;\n/gm, "");
-  vm.runInNewContext(stripTypeScriptTypes(source), { document });
-  assert.equal(panels[2].hidden, false);
-  assert.equal(panels[0].hidden, true);
-  buttons[1].trigger("click");
-  assert.equal(panels[1].hidden, false);
-  assert.equal(panels[2].hidden, true);
-  buttons[3].trigger("click");
-  assert.equal(panels[3].hidden, false);
-  assert.equal(buttons[3].getAttribute("aria-pressed"), "true");
+  const panels = buttons.map(button => element({ sectorMapPanel: button.dataset.sectorMap }));
+  const controls = Object.assign(element(), { hidden: true, querySelectorAll: () => buttons });
+  const switcher = { querySelector: () => controls, querySelectorAll: () => panels };
+  const document = { querySelector: selector => selector === "[data-sector-map-switcher]" ? switcher : null };
+  vm.runInNewContext(source, { document });
+  assert.equal(controls.hidden, false);
+  assert.deepEqual(panels.filter(panel => !panel.hidden).map(panel => panel.dataset.sectorMapPanel), ["T"]);
+  buttons[0].trigger("click");
+  assert.deepEqual(panels.filter(panel => !panel.hidden).map(panel => panel.dataset.sectorMapPanel), ["O"]);
+  assert.equal(buttons[0].getAttribute("aria-pressed"), "true");
+  assert.equal(buttons[5].getAttribute("aria-pressed"), "false");
+  buttons[6].trigger("click");
+  assert.deepEqual(panels.filter(panel => !panel.hidden).map(panel => panel.dataset.sectorMapPanel), ["W"]);
 });
 
-test("enquiry selections prepare WhatsApp without personal details", async () => {
-  const { quoteMessage } = await import("../src/scripts/ft2-quote.ts");
-  const topic = Object.assign(element(), { selectedOptions: [{ value: "main_plot", dataset: { query: "Residential enquiry", budgetEnabled: "true" } }] });
-  const budget = Object.assign(element(), { value: "Under PKR 50 Lac" });
-  const walkthrough = Object.assign(element(), { checked: true });
-  const budgetLabel = element(), walkthroughLabel = element(), fields = element(), link = element();
-  const controls = {
-    "[data-enquiry-fields]": fields, "[data-enquiry-topic]": topic, "[data-enquiry-budget]": budget,
-    "[data-enquiry-budget-label]": budgetLabel, "[data-enquiry-walkthrough]": walkthrough,
-    "[data-enquiry-walkthrough-label]": walkthroughLabel, "[data-enquiry-link]": link,
-  };
-  const picker = { querySelector: selector => controls[selector] };
-  const document = {
-    querySelector: selector => selector === "[data-enquiry-picker]" ? picker : null,
-    querySelectorAll: () => [],
-  };
-  const source = fs.readFileSync(new URL("../src/scripts/ft2-landing.ts", import.meta.url), "utf8")
-    .replace(/^import .*;\n/gm, "");
-  vm.runInNewContext(stripTypeScriptTypes(source), { document, quoteMessage,
-    whatsappLink: message => "https://wa.me/test?text=" + encodeURIComponent(message) });
-  assert.equal(fields.hidden, false);
-  assert.match(decodeURIComponent(link.href), /Budget: Under PKR 50 Lac/);
-  assert.match(decodeURIComponent(link.href), /site or video walkthrough/);
-  topic.selectedOptions = [{ value: "resale_seller", dataset: { query: "Seller enquiry", budgetEnabled: "false" } }];
-  topic.trigger("change");
-  assert.equal(budgetLabel.hidden, true);
-  assert.equal(walkthroughLabel.hidden, true);
-  assert.equal(link.dataset.sourceSection, "resale_seller");
-  assert.equal(link.dataset.event, "resale_seller");
-  assert.doesNotMatch(decodeURIComponent(link.href), /Budget:|walkthrough/);
-});
-
-test("pricing budget and sector selections build a contextual plot shortlist link", async () => {
-  const budget = Object.assign(element(), { value: "PKR 50–75 Lac" });
-  const sector = Object.assign(element(), {
-    value: "P",
-    selectedOptions: [{ dataset: { context: "Sector P · The Caladan" } }],
-  });
-  const link = element();
-  const controls = {
-    "[data-shortlist-budget]": budget,
-    "[data-shortlist-sector]": sector,
-    "[data-shortlist-link]": link,
-  };
-  const shortlist = { querySelector: selector => controls[selector] };
-  const document = {
-    querySelector: selector => selector === "[data-shortlist-picker]" ? shortlist : null,
-    querySelectorAll: () => [],
-  };
-  const { quoteMessage } = await import("../src/scripts/ft2-quote.ts");
-  const source = fs.readFileSync(new URL("../src/scripts/ft2-landing.ts", import.meta.url), "utf8")
-    .replace(/^import .*;\n/gm, "");
-  vm.runInNewContext(stripTypeScriptTypes(source), { document, quoteMessage,
-    whatsappLink: message => "https://wa.me/test?text=" + encodeURIComponent(message) });
-
-  const message = decodeURIComponent(link.href);
-  assert.match(message, /Budget: PKR 50–75 Lac/);
-  assert.match(message, /Sector: Sector P · The Caladan/);
-  assert.match(message, /up to 3 currently available plot options/);
-  assert.equal(link.dataset.sourceSection, "price_shortlist");
-  assert.equal(link.dataset.budgetRange, "PKR 50–75 Lac");
-  assert.equal(link.dataset.sector, "Sector P · The Caladan");
-
-  budget.value = "";
-  budget.trigger("change");
-  assert.equal(link.dataset.budgetRange, undefined);
-  assert.match(decodeURIComponent(link.href), /Sector: Sector P · The Caladan/);
+test("mobile menu closes on Escape and restores focus", () => {
+  let focused = false;
+  const summary = { focus() { focused = true; } };
+  const menu = Object.assign(element(), { open: true, querySelectorAll: () => [], querySelector: () => summary });
+  const document = { querySelector: selector => selector === "[data-mobile-menu]" ? menu : null };
+  vm.runInNewContext(source, { document });
+  menu.trigger("keydown", { key: "Escape" });
+  assert.equal(menu.open, false);
+  assert.equal(focused, true);
 });

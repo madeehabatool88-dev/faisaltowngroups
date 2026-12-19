@@ -389,3 +389,66 @@
 
 .ft-source-links { display: flex; flex-wrap: wrap; gap: 7px 16px; }
 .ft-source-warning .hp-button { margin: 10px 0 0; }
+
+/* Residential prices and sector layouts */
+.ft-about { background: #fff; }
+.ft-about .ft-section-head { margin-bottom: 0; }
+.ft-about .ft-section-head p { max-width: 70ch; }
+.ft-prices-section .ft-table-wrap { max-width: 760px; }
+.ft-section-action { margin-top: 16px; }
+.ft-sector-map-section { background: #fff; border-block: 1px solid var(--ft-line); }
+.ft-sector-buttons[data-sector-map-buttons] {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 470px;
+  margin: 0 0 18px;
+}
+.ft-sector-buttons button {
+  min-height: 44px;
+  padding: 6px 2px;
+  border: 1px solid #c8c1b7;
+  border-radius: 5px;
+  background: #fff;
+  color: var(--ft-deep);
+  font-weight: 700;
+}
+.ft-sector-buttons button[aria-pressed="true"] {
+  background: var(--ft-brand);
+  border-color: var(--ft-brand);
+  color: #fff;
+}
+.ft-sector-preview {
+  display: grid;
+  grid-template-columns: minmax(180px, .7fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: clamp(18px, 4vw, 44px);
+}
+.ft-sector-preview-copy p { color: var(--ft-muted); }
+.ft-sector-preview-image {
+  display: block;
+  min-width: 0;
+  border: 1px solid var(--ft-line);
+  border-radius: 5px;
+  background: #f7f4ef;
+  overflow: hidden;
+}
+.ft-sector-preview-image img {
+  display: block;
+  width: 100%;
+  height: clamp(280px, 45vw, 520px);
+  object-fit: contain;
+}
+.ft-commercial-table th:first-child { white-space: normal; }
+.ft-commercial-table td { white-space: nowrap; }
+.ft-commercial-table td:last-child { width: auto; }
+.ft-commercial-section .ft-table-wrap { max-width: 900px; }
+.ft-enquire .ft-callback { margin-top: 0; }
+@media (max-width: 760px) {
+  .ft-sector-preview { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .ft-sector-preview-image { grid-row: 1; }
+  .ft-sector-preview-image img { height: clamp(250px, 85vw, 420px); }
+  .ft-commercial-table th, .ft-commercial-table td { padding: 8px 5px; }
+  .ft-commercial-table { font-size: .82rem; }
+  .ft-section-action .hp-button { width: 100%; }
+}
