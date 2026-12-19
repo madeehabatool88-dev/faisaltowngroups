@@ -89,12 +89,12 @@ const schema = [{ "@type": "FAQPage", mainEntity: faqs.map(item => ({
     <section class="ft-hero" id="phase-2">
       <div class="ft-wrap ft-hero-grid">
         <div class="ft-intro">
-          <h1>Explore Faisal Town Phase 2 Investment Opportunities</h1>
-          <p class="ft-lead">Explore residential plots near Islamabad, with full-payment options in Sector T and owner resale enquiries.</p>
-          {startingPrice && <p class="ft-hero-price"><strong>{displayPrice(startingPrice.price)}</strong> <span>Sector T · {startingPrice.size} ({startingPrice.dimensions} ft) published reference</span></p>}
+          <h1>Faisal Town Phase 2 Investment Opportunities</h1>
+          <p class="ft-lead">Explore residential and commercial plots in Faisal Town 2 near Islamabad.</p>
+          {startingPrice && <p class="ft-hero-price"><strong>{displayPrice(startingPrice.price)}</strong> <span>{startingPrice.size} ({startingPrice.dimensions} ft) · published reference</span></p>}
           <div class="ft-intro-actions" id="quote">
             <Cta label="Get Available Plots on WhatsApp" query={quoteQuery} section="main_plot" event="quote_enquiry_click" />
-            <a class="ft-text-link" href="#prices">View Sector T Prices ↓</a>
+            <a class="ft-text-link" href="#prices">Faisal Town Phase 2 Prices ↓</a>
           </div>
         </div>
         <figure class="ft-hero-visual">
@@ -115,12 +115,12 @@ const schema = [{ "@type": "FAQPage", mainEntity: faqs.map(item => ({
       </div>
     </section>
 
-    <section class="ft-section ft-prices-section" id="prices" aria-labelledby="sector-t-prices-title">
+    <section class="ft-section ft-prices-section" id="prices" aria-labelledby="prices-title">
       <div class="ft-wrap">
         <span id="model-blocks" class="ft-anchor"></span><span id="phase-2-sectors" class="ft-anchor"></span><span id="ring-road-block" class="ft-anchor"></span><span id="featured-offer" class="ft-anchor"></span>
         <div class="ft-section-head">
-          <h2 id="sector-t-prices-title">Sector T Plot Prices</h2>
-          <p>Published full-payment reference prices · Schedule effective 2 November 2026. Availability and total payable amounts vary by plot.</p>
+          <h2 id="prices-title">Faisal Town 2 Prices</h2>
+          <p>Sector T full-payment reference prices · Schedule effective 2 November 2026. Availability and total payable amounts vary by plot.</p>
         </div>
         <div class="ft-table-wrap">
           <table class="ft-table">
@@ -131,7 +131,7 @@ const schema = [{ "@type": "FAQPage", mainEntity: faqs.map(item => ({
           </table>
         </div>
         <div class="ft-section-action">
-          <Cta label="Get Available Sector T Plots on WhatsApp" query={sectorTQuery} section="price_table" sector="Sector T" event="price_enquiry_click" />
+          <Cta label="Get Available Plots on WhatsApp" query={sectorTQuery} section="price_table" sector="Sector T" event="price_enquiry_click" />
         </div>
         <p class="ft-note"><a class="ft-text-link" href="/assets/rates/shared-sectors-rate-sheet-effective-2026-11-02.jpg">View published rate sheet ↗</a></p>
       </div>
