@@ -1,0 +1,37 @@
+---
+import { whatsappLink } from "../data/site";
+import { quoteMessage } from "../scripts/ft2-quote";
+---
+
+<section class="ft-callback" id="callback" aria-labelledby="callback-title">
+  <div class="ft-callback-intro">
+    <h3 id="callback-title">Prefer a phone call?</h3>
+    <p>Leave your number and tell us what you’re looking for. Our team can call you about this enquiry.</p>
+  </div>
+  <form class="ft-callback-form" action="/callback/submit.php" method="post" data-callback-form>
+    <div class="ft-callback-fields">
+      <label>
+        <span>Name <small>(optional)</small></span>
+        <input name="name" autocomplete="name" maxlength="80" />
+      </label>
+      <label>
+        <span>Phone or WhatsApp number</span>
+        <input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="03XX XXXXXXX or +92…" required />
+      </label>
+      <label>
+        <span>Plot size or budget <small>(optional)</small></span>
+        <input name="interest" maxlength="100" placeholder="e.g. 8 Marla, PKR 50 Lac" />
+      </label>
+    </div>
+    <div class="ft-callback-trap" hidden aria-hidden="true">
+      <label>Website <input name="website" tabindex="-1" autocomplete="off" /></label>
+    </div>
+    <div class="ft-callback-actions">
+      <button class="hp-button" type="submit">Request a callback</button>
+      <a class="ft-text-link" href={whatsappLink(quoteMessage())} data-source-section="pricing_callback" data-event="quote_enquiry_click">Ask on WhatsApp ↗</a>
+    </div>
+    <p class="ft-callback-consent">By requesting a callback, you agree that FaisalTown Groups may use these details to contact you about this enquiry. <a href="/privacy-policy/">Privacy policy</a></p>
+    <p class="ft-callback-status" data-callback-status role="status" aria-live="polite"></p>
+  </form>
+</section>
+<script>import "../scripts/callback-request";</script>

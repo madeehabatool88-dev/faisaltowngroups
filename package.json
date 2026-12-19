@@ -10,7 +10,8 @@
     "check:cms": "npm run build && node scripts/verify-cms.mjs",
     "prebuild": "node scripts/decode-assets.mjs && node scripts/prepare-media.mjs",
     "predev": "node scripts/decode-assets.mjs && node scripts/prepare-media.mjs",
-    "test:tracking": "node --experimental-strip-types --test tests/*.test.mjs"
+    "test:tracking": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test:callback": "for file in public/callback/*.php; do php -l \"$file\" || exit 1; done && php tests/callback.test.php"
   },
   "dependencies": {
     "astro": "^7.0.6",

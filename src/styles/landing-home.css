@@ -2,8 +2,8 @@
 .landing-home {
   --lh-ink: #25232a;
   --lh-muted: #514b53;
-  --lh-brand: #651529;
-  --lh-green: #086345;
+  --lh-brand: var(--maroon);
+  --lh-action: var(--maroon);
   --lh-line: #dfd8d2;
   --lh-paper: #fff;
   --lh-wash: #f7f4ef;
@@ -33,12 +33,12 @@
 .lh-nav a:hover, .lh-footer a:hover, .lh-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .landing-home .hp-button {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  background: var(--lh-green); border: 1px solid var(--lh-green); color: white;
+  background: var(--lh-action); border: 1px solid var(--lh-action); color: white;
   padding: 12px 19px; min-height: 48px; border-radius: 9px; text-decoration: none;
   font: 700 1rem/1.25 var(--body, system-ui, sans-serif); text-align: center; white-space: normal;
   box-shadow: none; transform: none; text-transform: none; letter-spacing: normal;
 }
-.landing-home .hp-button:hover { background: #064b35; border-color: #064b35; }
+.landing-home .hp-button:hover { background: var(--maroon-800); border-color: var(--maroon-800); }
 .landing-home .hp-whatsapp-icon { width: 20px; height: 20px; flex: 0 0 20px; }
 .lh-hero { background: var(--lh-wash); border-bottom: 1px solid var(--lh-line); }
 .lh-hero-grid { display: grid; grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr); align-items: center; gap: clamp(28px, 5vw, 70px); padding-block: clamp(38px, 6vw, 86px); }
@@ -131,8 +131,8 @@
   .landing-home *, .landing-home *::before, .landing-home *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
 
-.landing-home .hp-button.hp-secondary { background: white; color: var(--lh-green); border-color: var(--lh-green); }
-.landing-home .hp-button.hp-secondary:hover { background: #edf6f1; }
+.landing-home .hp-button.hp-secondary { background: white; color: var(--lh-action); border-color: var(--lh-action); }
+.landing-home .hp-button.hp-secondary:hover { background: var(--maroon-50); }
 .landing-home .lh-footer p { max-width: 85ch; color: var(--lh-muted); }
 .landing-home .lh-anchor { display: block; scroll-margin-top: 110px; }
 @media (max-width: 760px) {

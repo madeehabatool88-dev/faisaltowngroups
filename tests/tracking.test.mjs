@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {stripTypeScriptTypes} from 'node:module';
-import {captureAttribution, campaignWhatsAppUrl} from '../src/scripts/attribution.ts';
+import {captureAttribution, campaignWhatsAppUrl, sourceWhatsAppUrl} from '../src/scripts/attribution.ts';
 
 function storage() {
   const values = new Map();
@@ -56,7 +56,7 @@ test('actual delegated listener emits one WhatsApp event, distinct CTA event, an
   }
   const source = fs.readFileSync('src/scripts/enquiries.ts','utf8').replace(/^import[^\n]+\n/, '');
   vm.runInNewContext(stripTypeScriptTypes(source), {
-    attributionKeys:['utm_campaign','gclid'], captureAttribution, campaignWhatsAppUrl,
+    attributionKeys:['utm_campaign','gclid'], captureAttribution, campaignWhatsAppUrl, sourceWhatsAppUrl,
     location:{search:'?utm_campaign=qa&gclid=TEST_ONLY',pathname:'/'}, sessionStorage:storage(),
     document:{addEventListener: (_,fn) => {handler=fn;}}, Element,
     window:{dataLayer,dispatchEvent(){}}, CustomEvent:class {}, URL, URLSearchParams,
@@ -72,4 +72,39 @@ test('actual delegated listener emits one WhatsApp event, distinct CTA event, an
   handler({target:link});
   assert.equal(dataLayer.filter(x=>x.event==='whatsapp_click').length, 2);
   assert.equal(new URL(link.href).searchParams.get('text').match(/Campaign reference:/g).length,1);
+});
+
+test('WhatsApp source identifies the selected section and replaces an earlier reference', () => {
+  const initial = 'https://wa.me/923286123456?text=Plot';
+  const first = sourceWhatsAppUrl(initial, 'price_table', ['Sector P', '5.56 Marla']);
+  const next = sourceWhatsAppUrl(first, 'resale_seller');
+  assert.equal(new URL(first).searchParams.get('text'), 'Plot\nEnquiry source: Price table · Sector P · 5.56 Marla');
+  assert.equal(new URL(next).searchParams.get('text'), 'Plot\nEnquiry source: Resale seller');
+});
+
+test('sector price buttons emit a distinct selection event', () => {
+  let handler;
+  const dataLayer = [];
+  class Element {
+    constructor() {
+      this.dataset = {event:'sector_price_select', sourceSection:'price_tabs', sector:'Sector S'};
+      this.textContent = 'S';
+    }
+    closest(selector) {
+      if (selector === 'button[data-event]') return this;
+      if (selector === '[data-project-phase]') return {dataset:{projectPhase:'phase_2'}};
+      return null;
+    }
+  }
+  const source = fs.readFileSync('src/scripts/enquiries.ts','utf8').replace(/^import[^\n]+\n/, '');
+  vm.runInNewContext(stripTypeScriptTypes(source), {
+    attributionKeys:[], captureAttribution, campaignWhatsAppUrl, sourceWhatsAppUrl,
+    location:{search:'',pathname:'/'}, sessionStorage:storage(),
+    document:{addEventListener: (_,fn) => {handler=fn;}}, Element,
+    window:{dataLayer,dispatchEvent(){}}, CustomEvent:class {},
+  });
+  handler({target:new Element()});
+  assert.equal(dataLayer[0].event, 'sector_price_select');
+  assert.equal(dataLayer[0].sector, 'Sector S');
+  assert.equal(dataLayer[0].source_section, 'price_tabs');
 });

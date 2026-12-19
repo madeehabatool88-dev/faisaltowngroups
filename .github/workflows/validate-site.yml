@@ -25,4 +25,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:tracking
+      - run: npm run test:callback
       - run: npm run check:cms
