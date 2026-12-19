@@ -40,6 +40,9 @@ jobs:
       - name: Check enquiry tracking
         run: npm run test:tracking
 
+      - name: Check callback receiver
+        run: npm run test:callback
+
       - name: Build every page
         env:
           PUBLIC_GTM_ID: ${{ vars.PUBLIC_GTM_ID }}

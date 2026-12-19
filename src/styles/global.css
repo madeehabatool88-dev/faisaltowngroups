@@ -2,6 +2,9 @@
   --maroon: #641323;
   --maroon-900: #2d0710;
   --maroon-800: #430a17;
+  --maroon-50: #fbf3f4;
+  --maroon-100: #f3e4e8;
+  --maroon-line: #dfc9cf;
   --gold: #b8923c;
   --sand: #f6f1e9;
   --paper: #fbfaf7;
@@ -1846,6 +1849,13 @@ h3 {
   color: rgba(255, 255, 255, 0.78);
   margin-bottom: 8px;
   text-decoration: none;
+}
+
+.footer-office-address {
+  margin-top: 18px;
+  color: var(--white);
+  font-style: normal;
+  white-space: pre-line;
 }
 
 .copyright {

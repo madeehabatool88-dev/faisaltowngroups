@@ -1058,11 +1058,11 @@ content:
             type: string
             required: false
           - name: googleMapsUrl
-            label: Google Maps URL
+            label: Office Directions Google Maps URL
             type: string
             required: false
           - name: businessHours
-            label: Business Hours
+            label: Office Visiting Hours (PKT)
             type: text
             required: false
           - name: defaultWhatsAppMessage
@@ -1389,6 +1389,37 @@ content:
         label: Rate Sheet Conditions
         type: text
         required: false
+      - name: scheduleEffective
+        label: Commercial Schedule Effective Date
+        type: date
+        required: false
+        description: "Effective date on the published commercial rate schedule."
+      - name: commercialTerms
+        label: Commercial Payment Terms
+        type: object
+        required: false
+        fields:
+          - name: downPercent
+            label: Down Payment Percent
+            type: number
+          - name: months
+            label: Monthly Installments
+            type: number
+          - name: lumpDiscountPercent
+            label: Lump-Sum Discount Percent
+            type: number
+          - name: partialPaymentPercent
+            label: Partial Payment Percent
+            type: number
+          - name: partialDiscountPercent
+            label: Partial Payment Discount Percent
+            type: number
+          - name: registrationFee
+            label: Registration Fee in PKR
+            type: number
+          - name: boulevardPremiumPercent
+            label: Boulevard-Facing Premium Percent
+            type: number
       - name: rateInquiryLabel
         label: Rate Inquiry Button
         type: string
@@ -1410,7 +1441,9 @@ content:
         label: Price Table - Bulk Editor
         type: text
         required: false
-        description: "One row per line: Plot Size | Dimensions | Payment | Current Price | Availability."
+        description: >-
+          Standard pages use Plot Size | Dimensions | Payment | Current Price | Availability. Commercial rates use
+          Category | Floors | Corner or Non-Corner | PKR 127,000 / sq. yd. | Note.
       - name: downloadsText
         label: Plans & Downloads - Bulk Editor
         type: text

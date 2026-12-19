@@ -39,3 +39,29 @@ export function campaignWhatsAppUrl(href: string, campaign = ""): string {
   url.searchParams.set("text", clean ? `${original}\nCampaign reference: ${clean}` : original);
   return url.toString();
 }
+
+const enquirySourceLabels: Record<string, string> = {
+  hero_shortlist: "Hero shortlist",
+  hero_rate_compare: "Rate comparison",
+  price_table: "Price table",
+  budgets: "Budget selector",
+  sector_map: "Sector map",
+  resale_buyer: "Resale buyer",
+  resale_seller: "Resale seller",
+  site_visit: "Site visit",
+  overseas_video_walkthrough: "Video walkthrough",
+  itemized_quote: "Itemized quote",
+  eight_marla_shortlist: "8 Marla shortlist",
+  pricing_callback: "Pricing section",
+  office_details: "Office details",
+};
+
+export function sourceWhatsAppUrl(href: string, source: string, details: string[] = []): string {
+  const label = enquirySourceLabels[source];
+  if (!label) return href;
+  const url = new URL(href);
+  const original = (url.searchParams.get("text") || "").replace(/\nEnquiry source:[^\r\n]*/g, "");
+  const context = details.map(value => value.replace(/[\r\n]/g, " ").trim().slice(0, 60)).filter(Boolean);
+  url.searchParams.set("text", original + "\nEnquiry source: " + [label, ...context].join(" · "));
+  return url.toString();
+}

@@ -7,6 +7,7 @@ import ContentLayout from "../layouts/ContentLayout.astro";
 import { landingPages } from "../data/landingPages";
 import { whatsappLink, site } from "../data/site";
 import { imageMeta } from "../data/imageMeta";
+import CommercialRates from "../components/CommercialRates.astro";
 
 export function getStaticPaths() {
   return landingPages.map((page) => ({ params: { slug: page.slug }, props: { page } }));
@@ -15,7 +16,7 @@ export function getStaticPaths() {
 const { page } = Astro.props;
 const isInstallmentPlan = Boolean(page.installmentRowsText?.trim());
 const isCommercialRates = page.pageType === "Commercial Rates";
-const rateRows = bulkRows((isInstallmentPlan ? page.installmentRowsText : page.rateDetailsText) || "", ["size", "dimensions", "cost", "registration", "actual", "discount"], "Sector rate list");
+const rateRows = isCommercialRates ? [] : bulkRows((isInstallmentPlan ? page.installmentRowsText : page.rateDetailsText) || "", ["size", "dimensions", "cost", "registration", "actual", "discount"], "Sector rate list");
 const slugify = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 const pageUrl = new URL(`/${page.slug}/`, site.domain).toString();
 const primaryWhatsappQuery = page.primaryWhatsappQuery || `${page.primaryCta}: ${page.h1}`;
@@ -63,17 +64,25 @@ const additionalSchema = [
   subheading={page.intro}
   image={page.image}
   heroBackgroundImage={page.heroBackgroundImage}
+  heroColor={isCommercialRates ? "var(--maroon-800)" : undefined}
+  bodyClass={isCommercialRates ? "commercial-detail" : undefined}
   additionalSchema={additionalSchema}
   compactHero={true}
-  primaryLabel={page.primaryCta}
+  primaryLabel={isCommercialRates ? "Estimate plot cost" : page.primaryCta}
+  primaryHref={isCommercialRates ? "#commercial-calculator" : undefined}
   primaryMessage={primaryWhatsappQuery}
-  secondaryLabel={page.secondaryCta}
+  secondaryLabel={isCommercialRates ? "Residential plots" : page.secondaryCta}
+  secondaryHref={isCommercialRates ? "/#prices" : undefined}
+  heroDisclosure={isCommercialRates ? "FaisalTown Groups is an independent property assistance website. RDA has listed Phase II in an unauthorized schemes notice. Check approval before paying." : undefined}
+  mobileMessage={isCommercialRates ? "Assalamu Alaikum. Please share the Faisal Town Phase 2 commercial reference rates, marked locations, current approval status and itemized payment terms." : undefined}
+  mobileBrowseHref={isCommercialRates ? "#rate-list" : undefined}
+  mobileBrowseLabel={isCommercialRates ? "Rate list" : undefined}
   secondaryMessage={secondaryWhatsappQuery}
   whatsappPhone={pageWhatsappPhone}
   primaryEvent={page.primaryEvent}
   secondaryEvent={page.secondaryEvent}
 >
-  <article class="content-section landing-page clean-landing">
+  {isCommercialRates ? <CommercialRates page={page} /> : <article class="content-section landing-page clean-landing">
     {page.slug === "faisal-town-islamabad-map-location" && <InteractivePlan />}
     <section class="clean-summary" aria-labelledby="quick-answer-heading">
       <div>
@@ -268,7 +277,7 @@ const additionalSchema = [
 
       </div>
     </section>}
-  </article>
+  </article>}
 </ContentLayout>
 
 <style>

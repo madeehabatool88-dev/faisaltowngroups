@@ -1,0 +1,57 @@
+---
+import { parseCommercialRates, formatPkr, validateCommercialTerms } from "../data/commercialRates";
+import "../styles/commercial.css";
+import CommercialCalculator from "./CommercialCalculator.astro";
+
+const { page } = Astro.props;
+const rates = parseCommercialRates(page.priceTableRowsText);
+const terms = validateCommercialTerms(page.commercialTerms!);
+const categories = [...new Set(rates.map(row => row.category))];
+const formatDate = (value: string) => new Date(value + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const rateRows = categories.map(category => ({ category, floors: rates.find(row => row.category === category)!.floors,
+  corner: rates.find(row => row.category === category && row.plotType === "Corner")?.rate,
+  nonCorner: rates.find(row => row.category === category && row.plotType === "Non-Corner")?.rate }));
+---
+<article class="commercial-page" data-project-phase="phase_2">
+  <div class="commercial-wrap">
+    <aside class="commercial-warning">
+      <strong>Check approval before paying</strong>
+      <p>RDA listed Faisal Town Phase II in its August 2026 unauthorized or illegal schemes notice and advises the public to avoid investment in unapproved schemes. We have not verified a final NOC for these plots. <a href="https://rda.gop.pk/ihs">Check RDA records ↗</a></p>
+    </aside>
+    <CommercialCalculator page={page} />
+    <section id="rate-list" aria-labelledby="commercial-list-title">
+      <div class="commercial-heading">
+        <p class="commercial-kicker">Published schedule</p>
+        <h2 id="commercial-list-title">Commercial rates per square yard</h2>
+        <p>Effective <time datetime={page.scheduleEffective}>{formatDate(page.scheduleEffective)}</time> · Website reviewed <time datetime={page.reviewed}>{formatDate(page.reviewed)}</time>. Current rates and availability have not been independently reconfirmed.</p>
+      </div>
+      <div class="commercial-table-wrap" tabindex="0" role="region" aria-label="Commercial rate table">
+        <table class="commercial-table">
+          <thead><tr><th scope="col">Category</th><th scope="col">Floors*</th><th scope="col">Corner</th><th scope="col">Non-corner</th></tr></thead>
+          <tbody>{rateRows.map(row => <tr><th scope="row">{row.category}</th><td>{row.floors}</td><td>{row.corner ? formatPkr(row.corner) : "—"}</td><td>{row.nonCorner ? formatPkr(row.nonCorner) : "—"}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="commercial-note">*Floor configurations are subject to applicable building by-laws and authority requirements. The schedule says physical possession follows completion of development work and payment in full.</p>
+      <a class="commercial-text-link" href="/commercial-rate-summary.pdf" download data-event="commercial_rate_summary_download" data-source-section="commercial_rates">Download website rate summary (PDF) ↗</a>
+    </section>
+    <section class="commercial-terms" aria-labelledby="commercial-terms-title">
+      <div class="commercial-heading"><p class="commercial-kicker">Payment terms</p><h2 id="commercial-terms-title">Options listed in the schedule</h2></div>
+      <div class="commercial-terms-grid">
+        <div><strong>{terms.downPercent}% down</strong><p>Balance over {terms.months} monthly installments.</p></div>
+        <div><strong>{terms.lumpDiscountPercent}% discount</strong><p>Lump-sum payment with application.</p></div>
+        <div><strong>{terms.partialDiscountPercent}% discount</strong><p>With {terms.partialPaymentPercent}% payment at application.</p></div>
+      </div>
+      <p class="commercial-note">Confirm whether each option applies to the specific plot in a written quotation.</p>
+    </section>
+    <section class="commercial-checks" aria-labelledby="commercial-checks-title">
+      <div class="commercial-heading"><p class="commercial-kicker">Buyer due diligence</p><h2 id="commercial-checks-title">Review the evidence before investing</h2></div>
+      <p>Check the exact plot location, land records, transfer eligibility and current authority status. The published schedule ties possession to development completion and full payment. We have no verified rental yield or price-history series for these categories.</p>
+      <a class="commercial-text-link" href="https://rda.gop.pk/ihs">Review the authority’s housing-society records ↗</a>
+    </section>
+    <section class="commercial-faq" aria-labelledby="commercial-faq-title">
+      <div class="commercial-heading"><h2 id="commercial-faq-title">Commercial questions</h2></div>
+      {page.faqs.map((faq: { question: string; answer: string }) => <details><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
+      <p><a class="commercial-text-link" href="/faisal-town-phase-2/">Residential Phase 2 guide ↗</a> · <a class="commercial-text-link" href="/articles/faisal-town-ii-master-plan/">Master plan guide ↗</a></p>
+    </section>
+  </div>
+</article>

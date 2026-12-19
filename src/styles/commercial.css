@@ -1,0 +1,78 @@
+.commercial-page {
+  --c-ink: var(--ink);
+  --c-brand: var(--maroon);
+  --c-muted: var(--muted);
+  --c-line: var(--maroon-line);
+  --c-paper: var(--paper);
+  --c-soft: var(--maroon-50);
+  color: var(--c-ink);
+  background: var(--c-paper);
+  padding: clamp(24px, 4vw, 54px) 0;
+  line-height: 1.55;
+}
+.commercial-wrap { width: min(1060px, calc(100% - 40px)); margin: auto; }
+.commercial-page [hidden] { display: none !important; }
+.commercial-page section { margin-top: clamp(34px, 5vw, 64px); scroll-margin-top: 100px; }
+.commercial-page h2 { color: var(--maroon-800); font-family: var(--display); font-weight: 500; font-size: clamp(1.9rem, 3.3vw, 3rem); line-height: 1.12; margin: 0 0 10px; }
+.commercial-page h3 { color: var(--maroon-800); font-size: 1.2rem; margin: 0 0 12px; }
+.commercial-page p { margin: 0 0 10px; }
+.commercial-heading { max-width: 740px; margin-bottom: 18px; }
+.commercial-kicker { font-size: .77rem; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; color: var(--c-muted); }
+.commercial-warning { border-left: 3px solid #996427; background: #f6eee0; padding: 14px 18px; color: #493c2c; }
+.commercial-warning p { margin: 3px 0 0; }
+.commercial-page a:not(.commercial-button) { color: var(--c-brand); text-decoration: underline; text-underline-offset: 3px; font-weight: 650; }
+.commercial-calculator-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+.commercial-controls, .commercial-result { background: white; border: 1px solid var(--c-line); padding: clamp(16px, 2.5vw, 26px); border-radius: 5px; }
+.commercial-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.commercial-controls label { display: flex; flex-direction: column; gap: 6px; font-weight: 650; min-width: 0; }
+.commercial-controls label:first-child, .commercial-controls label:last-child { grid-column: 1 / -1; }
+.commercial-controls .commercial-check { grid-column: 1 / -1; flex-direction: row; align-items: center; }
+.commercial-controls .commercial-check input { width: 20px; min-height: 20px; flex: none; accent-color: var(--c-brand); }
+.commercial-controls select, .commercial-controls input { width: 100%; min-width: 0; min-height: 45px; padding: 8px; border: 1px solid #ad8791; background: white; color: var(--c-ink); font: inherit; border-radius: 3px; }
+.commercial-controls small, .commercial-note { color: var(--c-muted); font-size: .9rem; font-weight: 400; }
+.commercial-result { background: var(--c-soft); }
+.commercial-result dl { margin: 0 0 16px; }
+.commercial-result dl > div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--maroon-line); padding: 8px 0; }
+.commercial-result dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.commercial-button { display: inline-flex; align-items: center; justify-content: center; min-height: 45px; background: var(--c-brand); border: 1px solid var(--c-brand); border-radius: 4px; color: white; font-weight: 700; padding: 9px 15px; text-decoration: none; text-align: center; }
+.commercial-button[aria-disabled="true"] { opacity: .6; cursor: not-allowed; }
+.commercial-print { display: inline-block; margin: 10px 0 0; padding: 7px 0; border: 0; background: transparent; color: var(--c-brand); font: inherit; text-decoration: underline; cursor: pointer; }
+.commercial-note { margin: 12px 0 0 !important; }
+.commercial-table-wrap { overflow-x: auto; border: 1px solid var(--c-line); border-radius: 4px; background: white; }
+.commercial-table { border-collapse: collapse; width: 100%; min-width: 570px; text-align: left; font-variant-numeric: tabular-nums; }
+.commercial-table th, .commercial-table td { border-bottom: 1px solid var(--c-line); padding: 10px 12px; }
+.commercial-table thead th { background: var(--c-soft); color: var(--maroon-800); }
+.commercial-table tbody tr:last-child > * { border-bottom: 0; }
+.commercial-text-link { display: inline-block; margin-top: 10px; }
+.commercial-terms-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.commercial-terms-grid > div { border-top: 2px solid var(--c-brand); padding-top: 10px; }
+.commercial-faq details { border-top: 1px solid var(--c-line); padding: 10px 0; }
+.commercial-faq summary { cursor: pointer; font-weight: 700; color: var(--c-brand); }
+.commercial-page :focus-visible { outline: 3px solid #976323; outline-offset: 3px; }
+.commercial-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.commercial-detail { background: var(--paper); }
+.commercial-detail .header-cta, .commercial-detail .content-hero .btn.primary { background: var(--maroon); border-color: var(--maroon); color: white; }
+.commercial-detail .content-hero h1 { color: white; }
+.commercial-detail .site-footer { background: var(--maroon-800); }
+.commercial-detail .whatsapp-float { display: none; }
+.commercial-error { color: #802b1d; margin-top: 12px !important; }
+.commercial-selection { color: var(--c-muted); font-size: .9rem; }
+.commercial-print-only { display: none; }
+@media (max-width: 760px) {
+  .commercial-wrap { width: calc(100% - 32px); }
+  .commercial-calculator-grid, .commercial-terms-grid { grid-template-columns: 1fr; gap: 14px; }
+  .commercial-controls { grid-template-columns: 1fr; }
+  .commercial-controls label { grid-column: 1 / -1; }
+  .commercial-button { width: 100%; }
+}
+@media print {
+  body:has(.commercial-page) .content-hero, body:has(.commercial-page) header, body:has(.commercial-page) footer,
+  body:has(.commercial-page) .whatsapp-float, body:has(.commercial-page) .mobile-sticky-cta,
+  .commercial-page #rate-list, .commercial-terms, .commercial-checks, .commercial-faq,
+  .commercial-controls, .commercial-print, .commercial-button { display: none !important; }
+  .commercial-print-only { display: block; font-weight: 700; }
+  .commercial-page { padding: 0; background: white; }
+  .commercial-calculator-grid { grid-template-columns: 1fr; }
+  body.ft2 main > :not(.ft-commercial-section), body.ft2 .ft-mobile-actions,
+  body.ft2 .ft-commercial-section .ft-wrap > :not(.ft-inline-calculator) { display: none !important; }
+}

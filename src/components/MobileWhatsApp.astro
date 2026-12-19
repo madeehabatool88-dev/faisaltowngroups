@@ -1,7 +1,7 @@
 ---
 import ResponsiveImage from "./ResponsiveImage.astro";
 import { whatsappLink } from "../data/site";
-const { heading = "Faisal Town property", phase = "general", message, whatsappPhone } = Astro.props;
+const { heading = "Faisal Town property", phase = "general", message, whatsappPhone, browseHref, browseLabel, hidePhaseOne = false } = Astro.props;
 const query = message || `Please help me with ${heading}. My budget is ___ and preferred plot size is ___. Please confirm current availability, total payable amounts and map locations.`;
 const label = phase === "phase_1" ? "Phase 1 Plots" : phase === "phase_2" ? "Phase 2 Plots" : "Property Enquiry";
 ---
@@ -10,10 +10,10 @@ const label = phase === "phase_1" ? "Phase 1 Plots" : phase === "phase_2" ? "Pha
   <span class="whatsapp-float-label">Chat on WhatsApp</span>
 </a>
 <div class="mobile-sticky-cta" aria-label="Quick property inquiry">
-  <a data-cta-location="mobile-sticky" data-project-phase={phase} data-cta-label={`${heading} prices`} href={whatsappLink(query, whatsappPhone)}>{label}</a>
+  <a data-cta-location="mobile-sticky" data-project-phase={phase} data-cta-label={browseLabel || `${heading} prices`} href={browseHref || whatsappLink(query, whatsappPhone)}>{browseLabel || label}</a>
   <a data-cta-location="mobile-sticky" data-project-phase={phase} data-cta-label={`${heading} WhatsApp enquiry`} href={whatsappLink(query, whatsappPhone)}>
     <ResponsiveImage src="/assets/whatsapp-logo-green.webp" alt="" sizes="24px" width="64" height="64" decoding="async" />
     <span>WhatsApp</span>
   </a>
-  <a data-cta-location="mobile-sticky" data-project-phase="phase_1" href={whatsappLink("I want current Faisal Town Phase 1 / F-18 availability")}>Phase 1</a>
+  {!hidePhaseOne && <a data-cta-location="mobile-sticky" data-project-phase="phase_1" href={whatsappLink("I want current Faisal Town Phase 1 / F-18 availability")}>Phase 1</a>}
 </div>

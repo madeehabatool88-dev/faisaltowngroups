@@ -1,6 +1,6 @@
 ---
 import ResponsiveImage from "./ResponsiveImage.astro";
-import { site, whatsappLink } from "../data/site";
+import { site, whatsappLink, officeDirectionsUrl } from "../data/site";
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer">
@@ -9,6 +9,10 @@ const year = new Date().getFullYear();
       <ResponsiveImage src="/assets/faisal-town-ii/original-logo.png" sizes="200px" alt="FaisalTown Groups" width="371" height="98" loading="lazy" decoding="async" />
       <p>Independent Faisal Town property information, map guidance and buyer assistance for Phase 1 / F-18 and Phase 2 / FT-II.</p>
       <p class="footer-disclosure"><strong>Independent website:</strong> FaisalTown Groups is an independent property information and buyer-assistance website, not the official developer website. Verify project approvals, booking instructions, ownership and payment details with the relevant official sources before paying.</p>
+      {site.officeAddress && <h3>Office</h3>}
+      {site.officeAddress && <address class="footer-office-address">{site.officeAddress}</address>}
+      {site.businessHours && <p>Visiting hours (PKT) · {site.businessHours}</p>}
+      {officeDirectionsUrl && <a href={officeDirectionsUrl} target="_blank" rel="noopener">Office directions on Google Maps ↗</a>}
     </div>
     <div>
       <h3>Buyer Pages</h3>

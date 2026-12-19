@@ -1,7 +1,7 @@
 ---
 import ContentLayout from "../layouts/ContentLayout.astro";
 import { whatsappLink } from "../data/site";
-const query = "Assalamu Alaikum. I am comparing Faisal Town Phase 2 Model Block plots. My preferred size is ___ and budget is ___. Please share current plot numbers, location and the complete full-payment quotation.";
+const query = "Assalamu Alaikum. I am comparing Faisal Town Phase 2 Model Block plots. Please share current plot numbers, marked locations and the complete full-payment quotation.";
 const rows = [
   { size: "5.56 Marla", area: "139 sq yd · 25 × 50 ft", ft: "33.80 lac", b17: "62–77 lac", bahria: "36–110 lac", dha: "38–40 lac · 125 sq yd" },
   { size: "8 Marla", area: "200 sq yd · 30 × 60 ft", ft: "46.50 lac", b17: "75–110 lac", bahria: "65–100 lac", dha: "60–65 lac · 200 sq yd" },
@@ -12,6 +12,10 @@ const rows = [
 ---
 <ContentLayout title="Faisal Town Phase 2 vs B-17, Bahria & DHA Islamabad | Plot Prices" description="Compare Faisal Town Phase 2 Model Block full-payment plot rates with indicative Multi Gardens B-17, Bahria Town Phase 8 and DHA Islamabad benchmarks by size." eyebrow="Property Price Comparison" heading="Faisal Town Phase 2 vs B-17, Bahria Town & DHA Islamabad" subheading="Compare Model Block full-payment rates with selected market asking ranges and DHA valuation benchmarks. Check plot sizes, location and complete costs before choosing." heroBackgroundImage="" primaryLabel="Compare Plots on WhatsApp" primaryMessage={query} secondaryLabel="Ask for a Marked Plan" secondaryMessage="Assalamu Alaikum. Please share the Faisal Town Phase 2 Model Block plan and current available plot locations.">
   <article class="comparison">
+    <aside class="summary approval-note">
+      <strong>Approval warning</strong>
+      <p>RDA listed Faisal Town-II in its August 2026 notice on unauthorized or illegal schemes. We have not verified a final NOC covering these plots. Check the current status of the exact land with the authority before paying. <a href="https://rda.gop.pk/downloads">Read RDA public notices</a>.</p>
+    </aside>
     <aside class="summary">
       <strong>At a glance</strong>
       <p>The Faisal Town Phase 2 shared Model Block schedule lists 5.56 Marla at PKR 33.80 lac and 10.89 Marla at PKR 61.50 lac on full payment with plot number. The schedule is effective 2 November 2026. Confirm availability and the itemized total for the exact plot.</p>
@@ -65,12 +69,13 @@ const rows = [
 <style>
   .comparison { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; color: #35252a; line-height: 1.7; }
   .comparison section { margin-top: 38px; }
-  .comparison h2 { font-size: clamp(1.65rem, 4vw, 2.4rem); line-height: 1.2; color: #501323; margin: 0 0 14px; }
-  .comparison h3 { color: #501323; line-height: 1.3; margin: 0 0 8px; }
+  .comparison h2 { font-size: clamp(1.65rem, 4vw, 2.4rem); line-height: 1.2; color: var(--maroon-800); margin: 0 0 14px; }
+  .comparison h3 { color: var(--maroon-800); line-height: 1.3; margin: 0 0 8px; }
   .comparison p { margin: 0 0 14px; }
-  .comparison a { color: #65152b; text-decoration: underline; text-underline-offset: 3px; }
+  .comparison a { color: var(--maroon); text-decoration: underline; text-underline-offset: 3px; }
   .summary, .cards > div { background: #faf4e9; border: 1px solid #e7d9c0; border-radius: 12px; padding: 20px; }
-  .summary strong { color: #501323; font-size: 1.2rem; }
+  .approval-note { border-left: 4px solid #986420; margin-bottom: 14px; }
+  .summary strong { color: var(--maroon-800); font-size: 1.2rem; }
   .summary p, .cards p { margin: 8px 0 0; }
   .mobile-cards { display: none; }
   @media (max-width: 700px) {
@@ -85,10 +90,10 @@ const rows = [
   table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 15px; }
   caption { text-align: left; padding: 12px; background: #f9f3eb; font-size: 13px; }
   th, td { text-align: left; padding: 14px 12px; border-bottom: 1px solid #e1d6d9; vertical-align: top; }
-  thead { background: #501323; color: white; }
+  thead { background: var(--maroon-800); color: white; }
   tbody th { min-width: 132px; }
   small { display: block; font-weight: 400; font-size: 12px; }
-  .ft { background: #eef7ee; color: #205731; font-weight: 700; }
+  .ft { background: var(--maroon-50); color: var(--maroon); font-weight: 700; }
   .hint { font-size: 13px; color: #59494e; margin-top: 8px !important; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(220px,100%),1fr)); gap: 14px; margin-bottom: 16px; }
   .actions { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin-top: 18px; }

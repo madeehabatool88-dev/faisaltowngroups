@@ -1,0 +1,67 @@
+---
+import { parseCommercialRates, estimateCommercial, formatPkr, commercialQuoteMessage, paymentLabels, validateCommercialTerms, type PaymentOption } from "../data/commercialRates";
+import { site, whatsappLink } from "../data/site";
+import "../styles/commercial.css";
+
+const { page } = Astro.props;
+const rates = parseCommercialRates(page.priceTableRowsText);
+const terms = validateCommercialTerms(page.commercialTerms!);
+const labels = paymentLabels(terms);
+const categories = [...new Set(rates.map(row => row.category))];
+const initial = rates.find(row => row.category === categories[0] && row.plotType === "Non-Corner") || rates[0];
+const initialArea = 100;
+const initialPayment: PaymentOption = "installments";
+const estimate = estimateCommercial(initial.rate, initialArea, initialPayment, terms)!;
+---
+    <section id="commercial-calculator" aria-labelledby="calculator-title" data-commercial-calculator data-rates={JSON.stringify(rates)} data-terms={JSON.stringify(terms)} data-phone={page.whatsappPhone || site.phoneWhatsApp}>
+      <div class="commercial-heading">
+        <p class="commercial-kicker">Commercial plot calculator</p>
+        <h2 id="calculator-title">Estimate the plot price</h2>
+        <p>Use a listed rate and your estimated area to compare payment options. The result excludes additional charges.</p>
+      </div>
+      <div class="commercial-calculator-grid">
+        <div class="commercial-controls" data-calculator-controls hidden>
+          <label>Plot category
+            <select data-category>{categories.map(category => <option selected={category === initial.category} value={category}>{category}</option>)}</select>
+          </label>
+          <label>Plot type
+            <select data-plot-type>{rates.filter(row => row.category === initial.category).map(row => <option selected={row.plotType === initial.plotType} value={row.plotType}>{row.plotType}</option>)}</select>
+          </label>
+          <label>Area in square yards
+            <input data-area type="number" min="0.01" max="1000000" step="any" value={initialArea} inputmode="decimal" />
+            <small>Example area. Enter the size shown on your plot documents.</small>
+          </label>
+          <label>Payment option
+            <select data-payment>
+              <option value="installments">{labels.installments}</option>
+              <option value="lump">{labels.lump}</option>
+              <option value="half">{labels.half}</option>
+            </select>
+          </label>
+          <label class="commercial-check"><input data-boulevard type="checkbox" /> Apply the listed boulevard-facing premium ({terms.boulevardPremiumPercent}%)</label>
+        </div>
+        <div class="commercial-result" data-result>
+          <p class="commercial-print-only">Faisal Town Phase 2 · Commercial reference estimate</p>
+          <p class="commercial-selection" data-selection>{initial.category} · {initial.plotType} · {initialArea} sq. yd. · {labels.installments}</p>
+          <h3>Reference estimate</h3>
+          <dl>
+            <div><dt>Listed rate per sq. yd.</dt><dd data-unit-rate>{formatPkr(initial.rate)}</dd></div>
+            <div><dt>Base plot price</dt><dd data-base>{formatPkr(estimate.base)}</dd></div>
+            <div data-premium-row hidden><dt>Boulevard premium</dt><dd data-premium></dd></div>
+            <div><dt>Plot price after discount</dt><dd data-total>{formatPkr(estimate.discounted)}</dd></div>
+            <div><dt>Upfront plot payment</dt><dd data-upfront>{formatPkr(estimate.upfront)}</dd></div>
+            <div data-monthly-row><dt>Approx. monthly payment × {terms.months}</dt><dd data-monthly>{formatPkr(estimate.monthly!)}</dd></div>
+            <div><dt>Registration fee</dt><dd data-registration>{formatPkr(estimate.registration)}</dd></div>
+            <div><dt>Plot + registration</dt><dd data-subtotal>{formatPkr(estimate.subtotal)}</dd></div>
+          </dl>
+          <p data-estimate class="commercial-sr" role="status"></p>
+          <a class="commercial-button" data-quote data-source-section="commercial_calculator" data-event="commercial_quote_click" href={whatsappLink(commercialQuoteMessage(initial, initialArea, initialPayment, terms), page.whatsappPhone)}>Request written quote on WhatsApp ↗</a>
+          <button class="commercial-print" type="button" data-print>Print / save estimate</button>
+        </div>
+      </div>
+      <p class="commercial-error" data-error hidden role="status">Enter an area of at least 0.01 and at most 1,000,000 square yards.</p>
+      <noscript><p>Enable JavaScript to change the example estimate. The full rate list is available below.</p><style>.commercial-result .commercial-button, .commercial-print { display: none !important; }</style></noscript>
+      <p class="commercial-note">The calculator does not validate whether an area fits the category or whether the premium applies. The example applies any selected premium before discounts. The partial-payment example uses {terms.partialPaymentPercent}% of the discounted plot price. Confirm the actual upfront amount and remaining schedule in writing. Rounded monthly amounts are approximate.</p>
+      <p class="commercial-note">{page.rateConditions} The subtotal excludes other location premiums, Sui Gas, taxes, transfer fees and outstanding dues.</p>
+    </section>
+<script>import "../scripts/commercial-calculator";</script>
