@@ -76,3 +76,5 @@
   body.ft2 main > :not(.ft-commercial-section), body.ft2 .ft-mobile-actions,
   body.ft2 .ft-commercial-section .ft-wrap > :not(.ft-inline-calculator) { display: none !important; }
 }
+
+.commercial-only-label { display: inline-block; padding: 4px 9px; border: 1px solid var(--maroon-line); border-radius: 4px; color: var(--maroon-800); background: var(--maroon-50); font-size: .83rem; font-weight: 700; }

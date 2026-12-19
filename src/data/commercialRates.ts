@@ -60,8 +60,9 @@ export function estimateCommercial(rate: number, area: number, payment: PaymentO
   const discount = payment === "lump" ? terms.lumpDiscountPercent : payment === "half" ? terms.partialDiscountPercent : 0;
   const discounted = Math.round(adjusted * (1 - discount / 100));
   const upfront = payment === "installments" ? Math.round(adjusted * terms.downPercent / 100) : payment === "half" ? Math.round(discounted * terms.partialPaymentPercent / 100) : discounted;
-  const monthly = payment === "installments" ? Math.round((adjusted - upfront) / terms.months) : null;
-  return { base, premium, discounted, upfront, monthly, registration: terms.registrationFee, subtotal: discounted + terms.registrationFee };
+  const remaining = payment === "installments" ? discounted - upfront : null;
+  const monthly = remaining === null ? null : Math.round(remaining / terms.months);
+  return { base, premium, discounted, upfront, remaining, monthly, registration: terms.registrationFee, subtotal: discounted + terms.registrationFee };
 }
 
 export const formatPkr = (amount: number) => "PKR " + new Intl.NumberFormat("en-PK", { maximumFractionDigits: 0 }).format(amount);

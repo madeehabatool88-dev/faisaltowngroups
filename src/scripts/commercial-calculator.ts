@@ -42,6 +42,8 @@ if (calculator) {
     calculator.querySelector<HTMLElement>("[data-premium]")!.textContent = formatPkr(estimate.premium);
     calculator.querySelector<HTMLElement>("[data-total]")!.textContent = formatPkr(estimate.discounted);
     calculator.querySelector<HTMLElement>("[data-upfront]")!.textContent = formatPkr(estimate.upfront);
+    calculator.querySelector<HTMLElement>("[data-remaining-row]")!.hidden = estimate.remaining === null;
+    calculator.querySelector<HTMLElement>("[data-remaining]")!.textContent = estimate.remaining === null ? "" : formatPkr(estimate.remaining);
     calculator.querySelector<HTMLElement>("[data-registration]")!.textContent = formatPkr(estimate.registration);
     calculator.querySelector<HTMLElement>("[data-subtotal]")!.textContent = formatPkr(estimate.subtotal);
     calculator.querySelector<HTMLElement>("[data-monthly-row]")!.hidden = estimate.monthly === null;
