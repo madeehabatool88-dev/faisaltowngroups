@@ -16,6 +16,7 @@ const estimate = estimateCommercial(initial.rate, initialArea, initialPayment, t
     <section id="commercial-calculator" aria-labelledby="calculator-title" data-commercial-calculator data-rates={JSON.stringify(rates)} data-terms={JSON.stringify(terms)} data-phone={page.whatsappPhone || site.phoneWhatsApp}>
       <div class="commercial-heading">
         <p class="commercial-kicker">Commercial plot calculator</p>
+        <p class="commercial-only-label">Commercial plots only — not residential</p>
         <h2 id="calculator-title">Estimate the plot price</h2>
         <p>Use a listed rate and your estimated area to compare payment options. The result excludes additional charges.</p>
       </div>
@@ -50,6 +51,7 @@ const estimate = estimateCommercial(initial.rate, initialArea, initialPayment, t
             <div data-premium-row hidden><dt>Boulevard premium</dt><dd data-premium></dd></div>
             <div><dt>Plot price after discount</dt><dd data-total>{formatPkr(estimate.discounted)}</dd></div>
             <div><dt>Upfront plot payment</dt><dd data-upfront>{formatPkr(estimate.upfront)}</dd></div>
+            <div data-remaining-row hidden={estimate.remaining === null}><dt>Remaining balance ({terms.months} months)</dt><dd data-remaining>{estimate.remaining === null ? "" : formatPkr(estimate.remaining)}</dd></div>
             <div data-monthly-row><dt>Approx. monthly payment × {terms.months}</dt><dd data-monthly>{formatPkr(estimate.monthly!)}</dd></div>
             <div><dt>Registration fee</dt><dd data-registration>{formatPkr(estimate.registration)}</dd></div>
             <div><dt>Plot + registration</dt><dd data-subtotal>{formatPkr(estimate.subtotal)}</dd></div>

@@ -16,7 +16,7 @@ test("commercial rates preserve available plot types and reject malformed data",
 
 test("estimates separate plot payments, registration and discounts", () => {
   assert.deepEqual(estimateCommercial(115000, 100, "installments", page.commercialTerms), {
-    base: 11500000, premium: 0, discounted: 11500000, upfront: 2875000, monthly: 179688, registration: 60000, subtotal: 11560000
+    base: 11500000, premium: 0, discounted: 11500000, upfront: 2875000, remaining: 8625000, monthly: 179688, registration: 60000, subtotal: 11560000
   });
   assert.equal(estimateCommercial(115000, 100, "lump", page.commercialTerms).discounted, 9775000);
   const half = estimateCommercial(115000, 100, "half", page.commercialTerms);
@@ -59,7 +59,7 @@ test("calculator updates selected rates and disables invalid quotes", async () =
     get valueAsNumber() { return this.value === "" ? NaN : Number(this.value); },
   });
   for (const name of ["category", "plot-type", "area", "payment", "boulevard", "estimate", "result", "quote", "print", "error",
-    "base", "unit-rate", "premium-row", "premium", "total", "upfront", "registration", "subtotal", "monthly-row", "monthly", "selection", "calculator-controls"]) elements[name] = make();
+    "base", "unit-rate", "premium-row", "premium", "total", "upfront", "remaining-row", "remaining", "registration", "subtotal", "monthly-row", "monthly", "selection", "calculator-controls"]) elements[name] = make();
   elements.category.value = "Commercial Shopping Center";
   elements["plot-type"].value = "Non-Corner";
   elements.area.value = "100";
@@ -76,6 +76,8 @@ test("calculator updates selected rates and disables invalid quotes", async () =
   assert.match(elements.quote.href, /Commercial%20Shopping%20Center/);
   assert.match(elements["unit-rate"].textContent, /115,000/);
   assert.match(elements.total.textContent, /11,500,000/);
+  assert.match(elements.remaining.textContent, /8,625,000/);
+  assert.equal(elements["remaining-row"].hidden, false);
   elements.boulevard.checked = true;
   elements.boulevard.trigger("change");
   assert.match(elements.total.textContent, /12,075,000/);
@@ -91,6 +93,7 @@ test("calculator updates selected rates and disables invalid quotes", async () =
   elements.payment.value = "lump";
   elements.payment.trigger("change");
   assert.equal(elements["monthly-row"].hidden, true);
+  assert.equal(elements["remaining-row"].hidden, true);
   assert.match(elements.quote.href, /Hospital/);
   elements.area.value = "";
   elements.area.trigger("input");
