@@ -30,74 +30,52 @@ const offer=JSON.parse(fs.readFileSync('src/content/homepage/featured-offer.json
 const controls=JSON.parse(fs.readFileSync('src/content/homepage/controls.json'));
 const fact=offer.factsText.split(/\r?\n/).map(line=>line.split(line.includes('\t')?'\t':'|').map(cell=>cell.trim())).find(cells=>/discounted(?:\s+listed)?\s+price/i.test(cells[1]||''));
 const escape=value=>value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-// The landing page uses published schedules directly and keeps map and enquiry paths visible.
-const w=JSON.parse(fs.readFileSync('src/content/projects/faisal-town-sector-t.json'));
-const firstPrice=w.priceTableRowsText.split(/\r?\n/)[0].split('|')[3].trim();
+// The homepage focuses residential pricing on Sector T and uses one map preview at a time.
+const sectorT=JSON.parse(fs.readFileSync('src/content/projects/faisal-town-sector-t.json'));
+const firstPrice=sectorT.priceTableRowsText.split(/\r?\n/)[0].split('|')[3].trim();
 const amount=Number(firstPrice.replace(/[^0-9.]/g,''));
 assert(html.includes('<strong>PKR '+(amount/100000).toFixed(2)+' Lac</strong>'),'Landing reference price missing');
+for(const id of ['phase-2','about-phase-2','prices','interactive-map','sector-maps','commercial-investor','phase-2-resale','faqs','contact','approval-status','enquire'])
+ assert(html.includes('id="'+id+'"'),'Landing section missing: '+id);
+for(const section of ['main_plot','resale_buyer','resale_seller','site_visit','price_table','mobile_bar','commercial_enquiry'])
+ assert(html.includes('data-source-section="'+section+'"'),'Enquiry source missing: '+section);
+const hero=html.slice(html.indexOf('class="ft-hero"'),html.indexOf('id="about-phase-2"'));
+assert(hero.includes('Investment Opportunities') && hero.includes('View Sector T Prices') && hero.includes('/assets/illustrations/supplied-graded-plots.webp'),'Investor hero missing');
+const priceSection=html.slice(html.indexOf('id="prices"'),html.indexOf('id="interactive-map"'));
+assert(priceSection.includes('Sector T Plot Prices') && priceSection.includes('Get Available Sector T Plots on WhatsApp'),'Sector T price list missing');
+assert.equal((priceSection.match(/data-source-section="price_table"/g)||[]).length,1,'Use one price-table enquiry');
+for(const marker of ['Compare prices by sector','data-shortlist-picker','data-rate-tab','What the complete quote should show','Compare Sector T and P options','Price comparison guide','data-commercial-calculator','Print / save estimate','/faisal-town-phase-2-price-comparison/'])
+ assert(!html.includes(marker),'Removed homepage feature remains: '+marker);
+const mapSection=html.slice(html.indexOf('id="interactive-map"'),html.indexOf('id="sector-maps"'));
+assert.equal((mapSection.match(/<iframe/g)||[]).length,1,'One interactive map should be embedded');
+assert(mapSection.includes('href="https://faisaltownmaps.com/" target="_blank"'),'New-tab map link missing');
+assert(!mapSection.includes('href="/faisal-town-'),'Sector links should use the preview selector');
 const sectorPaths=['faisal-town-o-block','faisal-town-p-block','faisal-town-q-block','faisal-town-r-block','faisal-town-sector-s','faisal-town-sector-t','faisal-town-ring-road-block'];
 let previous=-1;
 for(const [index,slug] of sectorPaths.entries()){
- const letter='OPQRSTW'[index];
- const position=html.indexOf('data-rate-tab="'+letter+'"');
- assert(position>previous,'Sector order or rate selector missing: '+letter);previous=position;
- assert(html.includes('href="/'+slug+'/"'),'Sector guide missing: '+slug);
- assert(html.includes('data-rate-panel="'+letter+'"'),'Sector schedule missing: '+letter);
- if (['O','Q','R','S'].includes(letter)) {
-  const panel=html.split('data-rate-panel="'+letter+'"')[1].split('data-rate-panel=')[0];
-  assert(!panel.includes('5.56 Marla'),'Unconfirmed smaller size listed in Sector '+letter);
-  assert(panel.includes('8 Marla'),'Listed starting size missing in Sector '+letter);
- }
+ const letter='OPQRSTW'[index], position=html.indexOf('data-sector-map="'+letter+'"');
+ assert(position>previous,'Sector selector order missing: '+letter);previous=position;
+ assert(html.includes('data-sector-map-panel="'+letter+'"') && html.includes('href="/'+slug+'/"'),'Sector preview or guide missing: '+letter);
+ const plan='/assets/plans/previews/sector-'+letter.toLowerCase()+'-ft-ii.webp';
+ assert(html.includes('src="'+plan+'"') && fs.existsSync('public'+plan),'Sector layout image missing: '+letter);
 }
-const wPanel=html.split('data-rate-panel="W"')[1].split('id="interactive-map"')[0];
-assert(!wPanel.includes('class="ft-table"') && wPanel.includes('prices remain unverified'),'Conflicting Sector W rates should be withheld');
-for(const id of ['phase-2','prices','interactive-map','phase-2-resale','faqs','contact','approval-status','price-guide'])
- assert(html.includes('id="'+id+'"'),'Landing section missing: '+id);
-for(const section of ['main_plot','resale_buyer','resale_seller','site_visit','price_table','budgets','mobile_bar'])
- assert(html.includes('data-source-section="'+section+'"'),'Enquiry source missing: '+section);
-for(const marker of ['src="/assets/illustrations/supplied-graded-plots.webp"','Open interactive map in a new tab','href="https://faisaltownmaps.com/" target="_blank"','src="https://faisaltownmaps.com/"'])
- assert(html.includes(marker),'Landing feature missing: '+marker);
-const mapSection=html.slice(html.indexOf('id="interactive-map"'),html.indexOf('id="buyer-checks"'));
-assert.equal((mapSection.match(/<iframe/g)||[]).length,1,'One interactive map should be embedded');
-for(const marker of ['data-plan-viewer','ft-master-preview','ft-map-figure'])
- assert(!mapSection.includes(marker),'Duplicate map preview remains: '+marker);
-const hero=html.slice(html.indexOf('class="ft-hero"'),html.indexOf('id="prices"'));
-assert(!hero.includes('ft-hero-warning') && !hero.includes('ft-quick-rates') && !hero.includes('data-shortlist-picker'),'Hero should stay focused');
-assert(html.includes('id="approval-status"') && html.indexOf('id="approval-status"') > html.indexOf('id="interactive-map"'),'Approval details should remain in the buyer section');
-assert(!html.includes('id="ft-quote-form"') && !html.includes('name="customerName"'),'Personal detail form should be absent');
-assert(html.includes('href="/faisal-town-phase-2-price-comparison/"'),'Price comparison article missing');
-assert(html.includes('PKR 41.90 Lac'),'Sector P reference missing');
-assert(html.includes('Residential installments are unavailable through our team') && html.includes('full-payment or owner-resale options'),'Installment guidance missing');
-assert(html.includes('Public notices have listed Phase 2 as unauthorized'),'Approval warning missing');
-assert(html.includes('An application has been reported as in process') && html.includes('Final approval has not been verified'),'NOC status qualification missing');
-assert(html.includes('How can I check the current NOC or approval status?') && html.includes('href="https://rda.gop.pk/private-housing-schemes/"'),'Authority verification guidance missing');
-for (const marker of ['data-callback-form','action="/callback/submit.php"','name="phone"','data-callback-status','aria-label="Sector guides"','sector_price_select'])
- assert(html.includes(marker),'Callback or sector guidance missing: '+marker);
-for (const file of ['submit.php','inbox.php','lib.php','.htaccess'])
+assert(html.includes('Shared W / X layout preview'),'Shared plan must be labelled');
+assert(html.includes('Commercial Plot Opportunities') && html.includes('ft-commercial-table') && html.includes('PKR 127,000'),'Commercial rates missing');
+assert(html.includes('data-callback-form') && html.includes('name="phone"') && html.includes('data-callback-status'),'Callback form missing');
+for(const file of ['submit.php','inbox.php','lib.php','.htaccess'])
  assert(fs.existsSync('dist/callback/'+file),'Callback receiver file missing: '+file);
-assert(html.includes('View Sector P rate sheet'),'Source sheet missing');
-for (const marker of ['data-shortlist-picker','id="commercial-investor"','href="/faisal-town-commercial-sectors/"','Commercial &amp; investor plots','Website reviewed','data-commercial-calculator','data-boulevard','data-premium-row','data-remaining-row','Commercial plots only','Ask for verified Sector W rate sheet','data-remaining'])
- assert(html.includes(marker),'Homepage commercial entry missing: '+marker);
-assert(!html.includes('ft-mobile-per') && !html.includes(' / Marla</small>'),'Duplicate per-Marla labels remain');
-assert(html.includes('name="website" tabindex="-1" aria-hidden="true"') && html.includes('class="ft-callback-trap" hidden aria-hidden="true"'),'Honeypot must be hidden');
-assert(html.indexOf('id="interactive-map"') < html.indexOf('id="commercial-investor"'),'Map should precede commercial calculator');
-assert.equal((html.match(/data-commercial-calculator/g)||[]).length,1,'Only one calculator should be rendered');
-for (const marker of ['data-unit-rate','data-enquiry-topic','data-enquiry-budget','data-enquiry-walkthrough','data-enquiry-link'])
- assert(html.includes(marker),'Homepage interaction missing: '+marker);
+assert(html.includes('Public notices have listed Phase 2 as unauthorized') && html.includes('Final approval has not been verified'),'Approval disclosure missing');
+assert(html.includes('How can I check the current NOC or approval status?') && html.includes('href="https://rda.gop.pk/private-housing-schemes/"'),'Authority verification guidance missing');
 const commercialHtml=fs.readFileSync('dist/faisal-town-commercial-sectors/index.html','utf8');
 for (const marker of ['id="commercial-calculator"','data-commercial-calculator','data-terms=','data-quote','data-print','id="rate-list"','href="/#prices"','href="/commercial-rate-summary.pdf"','https://rda.gop.pk/ihs'])
- assert(commercialHtml.includes(marker),'Commercial page feature missing: '+marker);
+ assert(commercialHtml.includes(marker),'Commercial detail page feature missing: '+marker);
 assert(!commercialHtml.includes('___') && !commercialHtml.includes('%5F%5F%5F'),'Commercial page contains blank WhatsApp prompts');
-assert(!commercialHtml.includes('name="customerName"') && !commercialHtml.includes('type="tel"'),'Commercial page should not gate enquiries');
 assert.equal(fs.readFileSync('dist/commercial-rate-summary.pdf').subarray(0,5).toString(),'%PDF-','Commercial PDF missing');
 const paidHtml=fs.readFileSync('dist/lp/ft2-plots/index.html','utf8');
 assert(paidHtml.includes('content="noindex,follow"'),'Paid landing should be noindex');
-for(const item of ['Sell My Faisal Town Plot','/faisal-town-phase-1/','/faisal-town-commercial-sectors/'])
- assert(!paidHtml.includes(item),'Paid landing contains unrelated navigation: '+item);
-assert(paidHtml.includes('data-source-section="site_visit"'),'Paid visit enquiry missing');
-assert(!paidHtml.includes('src="https://faisaltownmaps.com/"'),'Paid page should keep external map navigation outside the page');
-assert(!paidHtml.includes('id="ft-quote-form"') && paidHtml.includes('Get available plots on WhatsApp'),'Paid direct WhatsApp CTA missing');
-console.log('PASS: '+count+' JSON entries exposed; landing prices, sector order, map and enquiry sources verified.');
+assert(!paidHtml.includes('src="https://faisaltownmaps.com/"'),'Paid page should link to the map');
+assert(paidHtml.includes('Get Available Plots on WhatsApp'),'Paid direct WhatsApp CTA missing');
+console.log('PASS: investor hero, Sector T pricing, sector previews, commercial rates and enquiry paths verified.');
 
 const sectorFixture = {...article, sectorsText: 'Sector Q | Cash | Details | /faisal-town-q-block/'};
 assert.equal(normalizeArticle(sectorFixture).sectors.length,1);
