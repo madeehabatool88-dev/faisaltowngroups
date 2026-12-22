@@ -4,7 +4,7 @@ import presentation from "../content/homepage/presentation.json";
 import { bulkRows } from "../data/homepageBulk";
 import { whatsappLink } from "../data/site";
 
-const { home = false, whatsappMessage = "Check current Faisal Town property availability based on my budget" } = Astro.props;
+const { home = false, hideCta = false, whatsappMessage = "Check current Faisal Town property availability based on my budget" } = Astro.props;
 const navItems = bulkRows(presentation.navigationText, ["label", "href"], "Navigation").map(row => [row.label, row.href.startsWith("#") && !home ? `/${row.href}` : row.href]);
 ---
 <header class="site-header" id="siteHeader">
@@ -17,7 +17,7 @@ const navItems = bulkRows(presentation.navigationText, ["label", "href"], "Navig
   <nav class="site-nav" id="primary-navigation" aria-label="Primary navigation" data-nav>
     {navItems.map(([label, href]) => <a href={href}>{label}</a>)}
   </nav>
-  <a class="header-cta" data-cta-location="header" href={whatsappLink(whatsappMessage)}>Chat on WhatsApp</a>
+  {!hideCta && <a class="header-cta" data-cta-location="header" href={whatsappLink(whatsappMessage)}>Chat on WhatsApp</a>}
 </header>
 
 <script>
