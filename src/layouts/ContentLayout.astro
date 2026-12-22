@@ -31,7 +31,8 @@ const {
   mobileMessage,
   mobileBrowseHref,
   mobileBrowseLabel,
-  whatsappPhone
+  whatsappPhone,
+  editorialOnly = false
 } = Astro.props;
 const backgroundSource = heroBackgroundImage === undefined ? "/assets/faisal-town-ii/hero-masterplan-preview.webp" : heroBackgroundImage;
 const backgroundMedia = (media.images as Record<string, {variants: {src: string; width: number}[]}>)[backgroundSource];
@@ -42,7 +43,7 @@ const backgroundPreview = backgroundMedia?.variants.find(v => v.width === 960)?.
     {backgroundPreview && <link rel="preload" as="image" href={backgroundPreview} fetchpriority="high" />}
   </Fragment>
   <a class="skip-link" href="#main-content">Skip to content</a>
-  <SiteHeader whatsappMessage={mobileMessage} />
+  <SiteHeader whatsappMessage={mobileMessage} hideCta={editorialOnly} />
 
   <main id="main-content" tabindex="-1">
     <section class:list={["content-hero", { "content-hero-compact": compactHero }]} style={{ backgroundImage: backgroundPreview ? `linear-gradient(90deg, rgba(45,7,16,.95), rgba(67,10,23,.86)), url(${JSON.stringify(backgroundPreview)})` : "none", backgroundColor: heroColor }}>
@@ -64,8 +65,8 @@ const backgroundPreview = backgroundMedia?.variants.find(v => v.width === 960)?.
     <slot />
   </main>
 
-  <MobileWhatsApp whatsappPhone={whatsappPhone} message={mobileMessage} browseHref={mobileBrowseHref} browseLabel={mobileBrowseLabel} hidePhaseOne={Boolean(mobileBrowseHref)} heading={heading} phase={Astro.url.pathname === "/faisal-town-phase-1/" ? "phase_1" : /phase-2|block|sector|master-plan/.test(Astro.url.pathname) ? "phase_2" : "general"} />
-  <SiteFooter />
+  {!editorialOnly && <MobileWhatsApp whatsappPhone={whatsappPhone} message={mobileMessage} browseHref={mobileBrowseHref} browseLabel={mobileBrowseLabel} hidePhaseOne={Boolean(mobileBrowseHref)} heading={heading} phase={Astro.url.pathname === "/faisal-town-phase-1/" ? "phase_1" : /phase-2|block|sector|master-plan/.test(Astro.url.pathname) ? "phase_2" : "general"} />}
+  <SiteFooter editorialOnly={editorialOnly} />
 </BaseLayout>
 
 <style>
