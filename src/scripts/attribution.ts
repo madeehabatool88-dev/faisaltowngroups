@@ -41,6 +41,8 @@ export function campaignWhatsAppUrl(href: string, campaign = ""): string {
 }
 
 const enquirySourceLabels: Record<string, string> = {
+  hero: "Hero enquiry",
+  pricing: "Residential pricing",
   hero_shortlist: "Hero shortlist",
   hero_rate_compare: "Rate comparison",
   price_shortlist: "Pricing shortlist",

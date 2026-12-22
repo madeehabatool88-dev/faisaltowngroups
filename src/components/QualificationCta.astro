@@ -1,0 +1,11 @@
+---
+import { whatsappLink } from "../data/site";
+const { query, section } = Astro.props as { query: string; section: "hero" | "pricing" };
+const label = "Check Availability & Price";
+---
+<a class="hp-button hp-whatsapp" href={whatsappLink(query)}
+  data-qualification-trigger data-source-section={section} data-cta-label={label}
+  data-event={section === "hero" ? "quote_enquiry_click" : "price_enquiry_click"}>
+  <svg class="hp-whatsapp-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a9.8 9.8 0 0 0-8.5 14.7L2 22l5.5-1.4A10 10 0 1 0 12 2Zm0 17.9a8 8 0 0 1-4.1-1.1l-.3-.2-3.2.8.9-3.1-.2-.4A8 8 0 1 1 12 19.9Z"/></svg>
+  {label}
+</a>

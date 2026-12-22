@@ -15,6 +15,7 @@ document.addEventListener("click", (event) => {
   const isCall = !!link && link.href.startsWith("tel:");
   const events = new Set<string>();
   if (isWhatsApp) events.add("whatsapp_click");
+  if (isWhatsApp && link?.dataset.qualificationContinue !== undefined) events.add("qualification_whatsapp_continue");
   if (isCall) events.add("call_click");
   if (control.dataset.event) events.add(control.dataset.event);
 
@@ -36,6 +37,8 @@ document.addEventListener("click", (event) => {
     sector: control.dataset.sector || null,
     plot_size: control.dataset.plotSize || null,
     budget_range: control.dataset.budgetRange || null,
+    lead_intent: control.dataset.leadIntent || null,
+    preferred_sector: control.dataset.preferredSector || null,
   };
   const analytics = window as typeof window & {
     dataLayer?: { push: (value: unknown) => void };
