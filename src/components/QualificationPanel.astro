@@ -1,0 +1,43 @@
+---
+import { qualificationIntents, qualificationSizes, qualificationSectors } from "../scripts/qualification-data";
+import { whatsappLink } from "../data/site";
+import { quoteMessage } from "../scripts/ft2-quote";
+---
+<dialog class="ft-qualify" data-qualification-dialog aria-labelledby="qualification-title" aria-describedby="qualification-description">
+  <div class="ft-qualify-inner">
+    <div class="ft-qualify-header">
+      <h2 id="qualification-title" tabindex="-1">Check availability &amp; price</h2>
+      <button class="ft-qualify-close" type="button" data-qualification-close aria-label="Close availability panel">×</button>
+    </div>
+    <p id="qualification-description">Choose what you need to prepare a WhatsApp enquiry. No personal details required.</p>
+    <fieldset class="ft-qualify-intents">
+      <legend>What are you looking for?</legend>
+      {qualificationIntents.map(intent => <label>
+        <input type="radio" name="qualification_intent" value={intent.value} />
+        <span>{intent.label}</span>
+      </label>)}
+    </fieldset>
+    <div class="ft-qualify-details" data-qualification-details hidden>
+      <label><span data-qualification-size-label>Preferred Plot Size</span>
+        <select data-qualification-size>
+          {qualificationSizes.map(size => <option value={size} selected={size === "Other / Not Sure"}>{size}</option>)}
+        </select>
+      </label>
+      <label><span data-qualification-sector-label>Preferred Sector</span>
+        <select data-qualification-sector>
+          {qualificationSectors.map(sector => <option value={sector.value} selected={sector.value === "Open to Available Options"}>{sector.label}</option>)}
+        </select>
+      </label>
+      <a class="hp-button hp-whatsapp" data-qualification-continue href={whatsappLink(quoteMessage())}>Continue to WhatsApp</a>
+    </div>
+    <div class="ft-qualify-info" data-qualification-info hidden>
+      <p>Residential installment plots are currently unavailable through our team. You can explore published full-payment prices, sector maps and available resale options below.</p>
+      <a class="hp-button" href="#prices" data-qualification-navigate>View Prices &amp; Maps</a>
+      <a class="ft-text-link" href="#interactive-map" data-qualification-navigate>Go to interactive map</a>
+    </div>
+    <div class="ft-qualify-footer">
+      <a class="ft-text-link" data-qualification-skip href={whatsappLink(quoteMessage())}>Skip and contact us on WhatsApp</a>
+    </div>
+  </div>
+</dialog>
+<script>import "../scripts/qualification";</script>
