@@ -1,6 +1,8 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Cta from "./HomeCta.astro";
+import QualificationCta from "./QualificationCta.astro";
+import QualificationPanel from "./QualificationPanel.astro";
 import Image from "./ResponsiveImage.astro";
 import CallbackRequest from "./CallbackRequest.astro";
 import { site, whatsappLink, officeDirectionsUrl } from "../data/site";
@@ -19,6 +21,7 @@ import s from "../content/projects/faisal-town-sector-s.json";
 import t from "../content/projects/faisal-town-sector-t.json";
 import w from "../content/projects/faisal-town-ring-road-block.json";
 import "../styles/ft2-landing.css";
+import "../styles/qualification.css";
 
 const { paid = false } = Astro.props;
 const sectors = [
@@ -90,10 +93,13 @@ const schema = [{ "@type": "FAQPage", mainEntity: faqs.map(item => ({
       <div class="ft-wrap ft-hero-grid">
         <div class="ft-intro">
           <h1>Faisal Town Phase 2 Investment Opportunities</h1>
-          <p class="ft-lead">Explore residential and commercial plots in Faisal Town 2 near Islamabad.</p>
-          {startingPrice && <p class="ft-hero-price"><strong>{displayPrice(startingPrice.price)}</strong> <span>{startingPrice.size} ({startingPrice.dimensions} ft) · published reference</span></p>}
+          <p class="ft-lead">{paid ? "Explore residential and commercial plots in Faisal Town 2 near Islamabad." : "Explore residential plots in the Model Blocks and other sectors near Islamabad. View full-payment prices, maps and owner-resale options."}</p>
+          {startingPrice && <p class="ft-hero-price"><strong>{displayPrice(startingPrice.price)}</strong> <span>{!paid && "Sector T · "}{startingPrice.size} ({startingPrice.dimensions} ft) · published reference</span></p>}
+          {!paid && <p class="ft-availability"><strong>Residential options · Full payment &amp; owner resale</strong><br />Residential installments are currently unavailable through our team.</p>}
           <div class="ft-intro-actions" id="quote">
-            <Cta label="Get Available Plots on WhatsApp" query={quoteQuery} section="main_plot" event="quote_enquiry_click" />
+            {paid
+              ? <Cta label="Get Available Plots on WhatsApp" query={quoteQuery} section="main_plot" event="quote_enquiry_click" />
+              : <QualificationCta query={quoteQuery} section="hero" />}
             <a class="ft-text-link" href="#prices">Faisal Town Phase 2 Prices ↓</a>
           </div>
         </div>
@@ -131,7 +137,9 @@ const schema = [{ "@type": "FAQPage", mainEntity: faqs.map(item => ({
           </table>
         </div>
         <div class="ft-section-action">
-          <Cta label="Get Available Plots on WhatsApp" query={sectorTQuery} section="price_table" sector="Sector T" event="price_enquiry_click" />
+          {paid
+            ? <Cta label="Get Available Plots on WhatsApp" query={sectorTQuery} section="price_table" sector="Sector T" event="price_enquiry_click" />
+            : <QualificationCta query={sectorTQuery} section="pricing" />}
         </div>
         <p class="ft-note"><a class="ft-text-link" href="/assets/rates/shared-sectors-rate-sheet-effective-2026-11-02.jpg">View published rate sheet ↗</a></p>
       </div>
@@ -282,6 +290,7 @@ const schema = [{ "@type": "FAQPage", mainEntity: faqs.map(item => ({
       </div>
     </section>
   </main>
+  {!paid && <QualificationPanel />}
   <footer class="ft-footer" id="contact">
     <div class="ft-wrap">
       <div class="ft-footer-top"><div><h2>Talk to FaisalTown Groups</h2><p>Independent property information and buyer assistance.</p></div>
