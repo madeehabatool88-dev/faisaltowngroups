@@ -37,13 +37,16 @@ const amount=Number(firstPrice.replace(/[^0-9.]/g,''));
 assert(html.includes('<strong>PKR '+(amount/100000).toFixed(2)+' Lac</strong>'),'Landing reference price missing');
 for(const id of ['phase-2','about-phase-2','prices','interactive-map','sector-maps','commercial-investor','phase-2-resale','faqs','contact','approval-status','enquire'])
  assert(html.includes('id="'+id+'"'),'Landing section missing: '+id);
-for(const section of ['main_plot','resale_buyer','resale_seller','site_visit','price_table','mobile_bar','commercial_enquiry'])
+for(const section of ['hero','pricing','resale_buyer','resale_seller','site_visit','mobile_bar','commercial_enquiry'])
  assert(html.includes('data-source-section="'+section+'"'),'Enquiry source missing: '+section);
 const hero=html.slice(html.indexOf('class="ft-hero"'),html.indexOf('id="about-phase-2"'));
-assert(hero.includes('Faisal Town Phase 2 Investment Opportunities') && hero.includes('Explore residential and commercial plots in Faisal Town 2 near Islamabad.') && hero.includes('Faisal Town Phase 2 Prices') && hero.includes('/assets/illustrations/supplied-graded-plots.webp'),'Investor hero missing');
+assert(hero.includes('Faisal Town Phase 2 Investment Opportunities') && hero.includes('Explore residential plots in the Model Blocks and other sectors near Islamabad.') && hero.includes('Faisal Town Phase 2 Prices') && hero.includes('/assets/illustrations/supplied-graded-plots.webp'),'Investor hero missing');
 const priceSection=html.slice(html.indexOf('id="prices"'),html.indexOf('id="interactive-map"'));
-assert(priceSection.includes('Faisal Town 2 Prices') && priceSection.includes('Sector T full-payment reference prices') && priceSection.includes('Get Available Plots on WhatsApp'),'Sector T price list missing');
-assert.equal((priceSection.match(/data-source-section="price_table"/g)||[]).length,1,'Use one price-table enquiry');
+assert(priceSection.includes('Faisal Town 2 Prices') && priceSection.includes('Sector T full-payment reference prices') && priceSection.includes('Check Availability &amp; Price'),'Sector T price list missing');
+assert.equal((priceSection.match(/data-source-section="pricing"/g)||[]).length,1,'Use one price-table enquiry');
+assert.equal((html.match(/data-qualification-trigger/g)||[]).length,2,'Use the panel only for the two primary CTAs');
+for(const marker of ['data-qualification-dialog','data-qualification-continue','data-qualification-info','data-qualification-skip'])
+ assert(html.includes(marker),'Qualification panel missing: '+marker);
 for(const marker of ['Compare prices by sector','data-shortlist-picker','data-rate-tab','What the complete quote should show','Compare Sector T and P options','Price comparison guide','data-commercial-calculator','Print / save estimate','/faisal-town-phase-2-price-comparison/'])
  assert(!html.includes(marker),'Removed homepage feature remains: '+marker);
 const mapSection=html.slice(html.indexOf('id="interactive-map"'),html.indexOf('id="sector-maps"'));
