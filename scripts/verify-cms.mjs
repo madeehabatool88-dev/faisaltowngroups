@@ -106,3 +106,12 @@ for(const match of html.matchAll(/<img[^>]+src="([^"]+)"/g)) {
  if(match[1].startsWith('/assets/'))assert(fs.existsSync('public'+match[1]),'Missing homepage asset '+match[1]);
 }
 console.log('PASS: homepage navigation and local image assets verified.');
+
+// Editorial investment guide must render a comparison and avoid booking prompts.
+const investmentHtml=fs.readFileSync('dist/articles/best-property-investment-in-pakistan/index.html','utf8');
+for(const marker of ['<table>','scope="col"','scope="row"','August 2026','rel="canonical"','https://rda.gop.pk/downloads/'])
+ assert(investmentHtml.includes(marker),'Investment guide missing: '+marker);
+for(const marker of ['data-cta-location="article-bottom"','data-cta-location="content-hero" href="https://wa.me/','class="mobile-sticky-cta"'])
+ assert(!investmentHtml.includes(marker),'Editorial guide contains booking prompt: '+marker);
+assert(fs.readFileSync('dist/sitemap.xml','utf8').includes('/articles/best-property-investment-in-pakistan/'));
+console.log('PASS: investment guide, comparison table, source links and sitemap verified.');

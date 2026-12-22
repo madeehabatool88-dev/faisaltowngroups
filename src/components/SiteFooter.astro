@@ -1,6 +1,7 @@
 ---
 import ResponsiveImage from "./ResponsiveImage.astro";
 import { site, whatsappLink, officeDirectionsUrl } from "../data/site";
+const { editorialOnly = false } = Astro.props;
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer">
@@ -14,7 +15,7 @@ const year = new Date().getFullYear();
       {site.businessHours && <p>Visiting hours (PKT) · {site.businessHours}</p>}
       {officeDirectionsUrl && <a href={officeDirectionsUrl} target="_blank" rel="noopener">Office directions on Google Maps ↗</a>}
     </div>
-    <div>
+    {!editorialOnly && <div>
       <h3>Buyer Pages</h3>
       <a href="/faisal-town-islamabad-map-location/#interactive-map">Faisal Town Maps – Interactive plot search</a>
       <a href="/faisal-town-ring-road-block/">Ring Road Block – prices & availability</a>
@@ -26,11 +27,12 @@ const year = new Date().getFullYear();
       <a href="/articles/faisal-town-ii-master-plan/">Phase 2 Master Plan</a>
       <a href="/faisal-town-phase-2-price-comparison/">Phase 2 vs B-17, Bahria &amp; DHA</a>
       <a href="/articles/">Buyer Guides &amp; Articles</a>
-    </div>
+    </div>}
     <div>
       <h3>Support & Policies</h3>
-      <a data-cta-location="footer" href={whatsappLink("I want current Faisal Town availability and prices")}>WhatsApp: {site.phoneDisplay}</a>
-      <a data-cta-location="footer" href={whatsappLink("I want help choosing the right Faisal Town property for my budget")}>Start Property Inquiry</a>
+      {!editorialOnly && <><a data-cta-location="footer" href={whatsappLink("I want current Faisal Town availability and prices")}>WhatsApp: {site.phoneDisplay}</a>
+      <a data-cta-location="footer" href={whatsappLink("I want help choosing the right Faisal Town property for my budget")}>Start Property Inquiry</a></>}
+      {editorialOnly && <a href="/articles/">Buyer Guides &amp; Articles</a>}
       <a href="/all-pages/">All Pages</a>
       <a href="/privacy-policy/">Privacy Policy</a>
       <a href="/disclaimer/">Disclaimer</a>

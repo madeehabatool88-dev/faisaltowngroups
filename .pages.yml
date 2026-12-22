@@ -1553,6 +1553,11 @@ content:
           values:
             - published
             - draft
+      - name: editorialOnly
+        label: Editorial reading mode
+        type: boolean
+        required: false
+        description: Hide property enquiry prompts on this article.
       - name: seoTitle
         label: SEO Title
         type: string
@@ -1628,7 +1633,7 @@ content:
         required: true
         description: >-
           Write the complete article here. Use ## for headings, blank lines for paragraphs, - for bullets, > for
-          callouts, [Label](/page/) for internal links and [Label](https://example.com/) for external references.
+          callouts, [Label](/page/) for internal links and [Label](https://example.com/) for external references. Use Markdown tables with outer pipes and a separator row for comparisons.
       - name: relatedSlugsText
         label: Related Internal Articles - Bulk Editor
         type: text

@@ -42,6 +42,7 @@ export type Article = {
   faqs?: Array<{ question: string; answer: string }>;
   order?: number;
   status?: "draft" | "published";
+  editorialOnly?: boolean;
 };
 
 const articleModules = import.meta.glob<{ default: Article }>("../content/articles/*.json", { eager: true });
