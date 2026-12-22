@@ -4,11 +4,11 @@ import ContentLayout from "../../layouts/ContentLayout.astro";
 import { articles } from "../../data/articles";
 ---
 <ContentLayout
-  title="Faisal Town Phase 2 Master Plan Guide"
-  description="Explore the Faisal Town Phase 2 master plan guide for sector layout, roads and plot-location checks."
-  eyebrow="Master Plan"
-  heading="Faisal Town Phase 2 map guide"
-  subheading="Explore the Phase 2 layout, connecting roads and sector plans before shortlisting a plot."
+  title="Property Guides & Articles | FaisalTown Groups"
+  description="Read property investment, buyer and master-plan guides for Faisal Town and Pakistan."
+  eyebrow="Property Guides"
+  heading="Property guides and articles"
+  subheading="Explore investment comparisons, project plans and practical property checks."
 >
   <section class="content-section">
     <h2>Choose the right reference</h2>
@@ -26,7 +26,7 @@ import { articles } from "../../data/articles";
             <span>{article.category} · {article.readTime}</span>
             <h2><a href={`/articles/${article.slug}/`}>{article.title}</a></h2>
             <p>{article.description}</p>
-            <a class="text-link" href={`/articles/${article.slug}/`}>Open Master Plan Guide</a>
+            <a class="text-link" href={`/articles/${article.slug}/`}>Read guide</a>
           </div>
         </article>
       ))}
