@@ -62,8 +62,35 @@ const renderArticleBody = (body: string) => {
     listItems.length = 0;
   };
 
-  for (const rawLine of body.replace(/\r\n/g, "\n").split("\n")) {
-    const line = rawLine.trim();
+  const lines = body.replace(/\r\n/g, "\n").split("\n");
+  const tableCells = (row: string) => row.trim().replace(/^\||\|$/g, "").split("|").map(cell => cell.trim());
+  const isTableRow = (row: string) => /^\|.*\|$/.test(row.trim());
+
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index].trim();
+    if (isTableRow(line) && index + 1 < lines.length && isTableRow(lines[index + 1])) {
+      const headers = tableCells(line);
+      const separator = tableCells(lines[index + 1]);
+      if (headers.length > 1 && separator.length === headers.length && separator.every(cell => /^:?-{3,}:?$/.test(cell))) {
+        const rows: string[][] = [];
+        let end = index + 2;
+        while (end < lines.length && isTableRow(lines[end])) {
+          const cells = tableCells(lines[end]);
+          if (cells.length !== headers.length) break;
+          rows.push(cells);
+          end++;
+        }
+        if (rows.length) {
+          flushParagraph();
+          flushList();
+          const head = headers.map(cell => `<th scope="col">${renderInline(cell)}</th>`).join("");
+          const bodyRows = rows.map(cells => `<tr><th scope="row">${renderInline(cells[0])}</th>${cells.slice(1).map(cell => `<td>${renderInline(cell)}</td>`).join("")}</tr>`).join("");
+          html.push(`<div class="article-table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table><thead><tr>${head}</tr></thead><tbody>${bodyRows}</tbody></table></div>`);
+          index = end - 1;
+          continue;
+        }
+      }
+    }
 
     if (!line) {
       flushParagraph();
@@ -140,11 +167,14 @@ const breadcrumbSchema = {
   ogType="article"
   additionalSchema={[articleSchema, breadcrumbSchema]}
   compactHero={true}
-  primaryLabel={cta.button}
   primaryMessage={cta.message}
-  secondaryLabel="Arrange a Site Visit"
+  editorialOnly={article.editorialOnly}
+  primaryLabel={article.editorialOnly ? "Read the Guide" : cta.button}
+  primaryHref={article.editorialOnly ? "#article-start" : undefined}
+  secondaryLabel={article.editorialOnly ? "Verify Sources" : "Arrange a Site Visit"}
+  secondaryHref={article.editorialOnly ? "#article-sources" : undefined}
 >
-  <article class:list={["content-section", "article-detail", { "plan-guide": Boolean(article.sectorsText) }]}>
+  <article id="article-start" class:list={["content-section", "article-detail", { "plan-guide": Boolean(article.sectorsText) }]}>
     <div class="article-meta">
       <span>Published: {article.date}</span>
       {article.updated && <span>Updated: {article.updated}</span>}
@@ -202,25 +232,26 @@ const breadcrumbSchema = {
         </div>
       </section>
     )}
-    <section class="article-source-note" aria-labelledby="article-verification-heading">
+    <section id="article-sources" class="article-source-note" aria-labelledby="article-verification-heading">
       <p class="section-label">Verification</p>
       <h2 id="article-verification-heading">Verify current project and regulatory information</h2>
       <p>Property details, prices, development status and booking procedures can change. Compare time-sensitive claims with the official project source and verify regulatory or approval questions directly with the relevant authority before making a payment decision.</p>
       <div class="article-context-links">
-        <a href="https://faisaltowngroup.com/" target="_blank" rel="noreferrer">Official Faisal Town Group website</a>
+        {!article.editorialOnly && <a href="https://faisaltowngroup.com/" target="_blank" rel="noreferrer">Official Faisal Town Group website</a>}
+        {article.editorialOnly && <a href="https://rda.gop.pk/downloads/" target="_blank" rel="noreferrer">RDA public notices</a>}
         <a href="https://rda.gop.pk/ahs/" target="_blank" rel="noreferrer">RDA housing-scheme information</a>
       </div>
     </section>
-    <div class="article-cta">
+    {!article.editorialOnly && <div class="article-cta">
       <div>
         <span>{cta.label}</span>
         <strong>{cta.heading}</strong>
       </div>
       <a data-cta-location="article-bottom" href={whatsappLink(cta.message)}>{cta.button}</a>
-    </div>
+    </div>}
   </article>
 
-  {visibleRelated.length > 0 && <section class="content-section related-section">
+  {!article.editorialOnly && visibleRelated.length > 0 && <section class="content-section related-section">
     <div class="section-intro">
       <p class="section-label">{article.cluster || "More Guides"}</p>
       <h2>Related Faisal Town guides</h2>
@@ -256,5 +287,11 @@ const breadcrumbSchema = {
   .plan-copy { max-width: 820px; margin: 48px auto; }
   .plan-copy :global(h2) { margin-top: 40px; font-size: clamp(1.5rem, 3vw, 2rem); }
   .plan-copy :global(li) { margin-bottom: 8px; }
+  .plan-copy :global(.article-table-wrap) { overflow-x: auto; margin: 24px 0; border: 1px solid #d9d1c9; border-radius: 6px; }
+  .plan-copy :global(.article-table-wrap table) { width: 100%; min-width: 580px; border-collapse: collapse; text-align: left; }
+  .plan-copy :global(.article-table-wrap th), .plan-copy :global(.article-table-wrap td) { padding: 12px; border-bottom: 1px solid #d9d1c9; vertical-align: top; }
+  .plan-copy :global(.article-table-wrap thead th) { background: #f0e9df; color: var(--maroon-900); }
+  .plan-copy :global(.article-table-wrap tbody th) { color: var(--maroon-900); }
+  .plan-copy :global(.article-table-wrap tr:last-child th), .plan-copy :global(.article-table-wrap tr:last-child td) { border-bottom: 0; }
   @media (max-width: 600px) { .plan-sectors { grid-template-columns: 1fr; } .plan-sectors a:nth-child(odd) { border-right: 0; } .plan-sectors a { padding: 22px 18px; } }
 </style>
