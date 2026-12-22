@@ -71,6 +71,15 @@ test('actual delegated listener emits one WhatsApp event, distinct CTA event, an
   link.dataset.event='whatsapp_click';
   handler({target:link});
   assert.equal(dataLayer.filter(x=>x.event==='whatsapp_click').length, 2);
+  link.dataset = {event:'price_enquiry_click',sourceSection:'pricing',qualificationContinue:'',leadIntent:'resale_buyer',plotSize:'8 Marla',preferredSector:'T',sector:'T'};
+  handler({target:link});
+  assert.deepEqual(Array.from(dataLayer.slice(-3), x => x.event), [
+    'whatsapp_click', 'qualification_whatsapp_continue', 'price_enquiry_click',
+  ]);
+  assert.equal(dataLayer.at(-1).lead_intent, 'resale_buyer');
+  assert.equal(dataLayer.at(-1).preferred_sector, 'T');
+  assert.equal(dataLayer.at(-1).plot_size, '8 Marla');
+
   assert.equal(new URL(link.href).searchParams.get('text').match(/Campaign reference:/g).length,1);
 });
 
