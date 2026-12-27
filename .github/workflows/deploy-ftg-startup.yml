@@ -1,0 +1,46 @@
+name: Deploy FTG startup only
+
+on:
+  push:
+    branches: [release/ftg-startup-20261227]
+    paths:
+      - '.github/workflows/deploy-ftg-startup.yml'
+      - '.github/scripts/deploy-ftg-startup.sh'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/release/ftg-startup-20261227'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install existing SSH deployment dependency
+        run: sudo apt-get update && sudo apt-get install -y sshpass
+      - name: Back up and update only CRM startup assets
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+          SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
+        run: bash .github/scripts/deploy-ftg-startup.sh
+      - name: Verify live CRM startup
+        run: |
+          set -euo pipefail
+          base=https://www.faisaltowngroups.com/crm
+          curl --fail --silent --show-error --location --retry 3 --max-time 30 -H 'Cache-Control: no-cache' "$base/?startup=$GITHUB_SHA" -o /tmp/ftg-shell
+          grep -F 'brand-v1/192.png' /tmp/ftg-shell >/dev/null
+          grep -F 'rel="modulepreload"' /tmp/ftg-shell >/dev/null
+          grep -F 'Opening your workspace' /tmp/ftg-shell >/dev/null
+          curl --fail --silent --show-error --retry 3 "$base/manifest.webmanifest?v=$GITHUB_SHA" | python3 -c 'import json,sys; m=json.load(sys.stdin); assert any("brand-v1/512.png" in i["src"] for i in m["icons"])'
+          for size in 180 192 512; do
+            curl --fail --silent --show-error --retry 3 "$base/brand-v1/$size.png" -o /tmp/ftg-icon
+            file /tmp/ftg-icon | grep 'PNG image data' >/dev/null
+          done
+          echo 'FTG startup and icons verified live. No public website deployment performed.'
