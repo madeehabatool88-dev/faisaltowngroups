@@ -1,0 +1,70 @@
+name: FTG faster caller lookup
+on:
+  push:
+    branches: [release/ftg-fast-caller-20261228]
+    paths: ['.github/workflows/ftg-fast-caller.yml']
+permissions:
+  contents: read
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch and validate live CRM assets
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+          SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
+        run: |
+          set -euo pipefail
+          export SSHPASS="$SSH_PASSWORD"
+          stage=".ftg-fast-caller-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          ssh_cmd=(sshpass -e ssh -p "$SSH_PORT" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=20 "$SSH_USERNAME@$SSH_HOST")
+          tar -czf - -C deploy/ftg-fast-caller prepare.php lookup.js static-worker.js | "${ssh_cmd[@]}" "umask 077; mkdir ~/$stage && tar -xzf - -C ~/$stage"
+          "${ssh_cmd[@]}" "bash -s -- '$stage'" <<'REMOTE'
+          set -euo pipefail
+          stage="$HOME/$1"
+          target=$(readlink -f "$HOME/domains/faisaltowngroups.com/public_html")
+          case "$target" in /*/faisaltowngroups.com/public_html) ;; *) exit 1 ;; esac
+          crm="$target/crm"
+          private="$(dirname "$target")/ftg-private"
+          test -f "$crm/client.js" && test -f "$crm/ftg-reminders.js" && test -f "$private/shell.html"
+          sha256sum "$crm/client.js" "$crm/ftg-reminders.js" > "$stage/source.sha"
+          php -l "$stage/prepare.php"
+          php "$stage/prepare.php" "$crm" "$stage" "$private"
+          REMOTE
+          "${ssh_cmd[@]}" "cat ~/$stage/client.js" > /tmp/ftg-client.mjs
+          node --check /tmp/ftg-client.mjs
+          if "${ssh_cmd[@]}" "test -f ~/$stage/ftg-reminders.js"; then
+            "${ssh_cmd[@]}" "cat ~/$stage/ftg-reminders.js" > /tmp/ftg-worker.js
+            node --check /tmp/ftg-worker.js
+          fi
+          "${ssh_cmd[@]}" "bash -s -- '$stage'" <<'REMOTE'
+          set -euo pipefail
+          umask 077
+          stage="$HOME/$1"
+          target=$(readlink -f "$HOME/domains/faisaltowngroups.com/public_html")
+          case "$target" in /*/faisaltowngroups.com/public_html) ;; *) exit 1 ;; esac
+          crm="$target/crm"
+          private="$(dirname "$target")/ftg-private"
+          sha256sum -c --status "$stage/source.sha"
+          backup="$private/fast-caller-backup-$1"
+          mkdir -m 700 "$backup"
+          cp -p "$crm/client.js" "$crm/ftg-reminders.js" "$backup/"
+          rollback() { cp -p "$backup/client.js" "$backup/ftg-reminders.js" "$crm/"; }
+          trap rollback ERR
+          for filename in client.js ftg-reminders.js; do
+            if [ -f "$stage/$filename" ]; then
+              install -m "$(stat -c %a "$crm/$filename")" "$stage/$filename" "$crm/.$filename-$1"
+              mv -f "$crm/.$filename-$1" "$crm/$filename"
+              cmp "$stage/$filename" "$crm/$filename"
+            fi
+          done
+          trap - ERR
+          rm -rf "$stage"
+          echo "FTG startup and quick lookup deployed; inventory and lead data untouched."
+          REMOTE
