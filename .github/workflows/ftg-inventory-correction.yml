@@ -1,0 +1,54 @@
+name: FTG inventory correction
+on:
+  push:
+    branches: [release/ftg-inventory-20261228]
+    paths: ['.github/workflows/ftg-inventory-correction.yml']
+permissions:
+  contents: read
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy authenticated inventory correction only
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+          SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
+        run: |
+          set -euo pipefail
+          export SSHPASS="$SSH_PASSWORD"
+          stage=".ftg-inventory-stage-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          ssh_cmd=(sshpass -e ssh -p "$SSH_PORT" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=20 "$SSH_USERNAME@$SSH_HOST")
+          "${ssh_cmd[@]}" "umask 077; mkdir ~/$stage; cat > ~/$stage/prepare.php" < deploy/ftg-inventory-20261228/prepare.php
+          "${ssh_cmd[@]}" "bash -s -- '$stage'" <<'REMOTE'
+          set -euo pipefail
+          umask 077
+          stage="$HOME/$1"
+          target=$(readlink -f "$HOME/domains/faisaltowngroups.com/public_html")
+          case "$target" in /*/faisaltowngroups.com/public_html) ;; *) exit 1 ;; esac
+          crm="$target/crm"
+          private="$(dirname "$target")/ftg-private"
+          test -f "$crm/client.js" && test -f "$private/logic.php" && test -f "$private/winwin-inventory.json"
+          php "$stage/prepare.php" "$private/logic.php" "$crm/client.js" "$stage"
+          php -l "$stage/logic.php"
+          backup="$private/inventory-code-backup-$1"
+          mkdir -m 700 "$backup"
+          cp -p "$private/logic.php" "$backup/logic.php"
+          cp -p "$crm/client.js" "$backup/client.js"
+          rollback() { cp -p "$backup/logic.php" "$private/logic.php"; cp -p "$backup/client.js" "$crm/client.js"; }
+          trap rollback ERR
+          install -m "$(stat -c %a "$private/logic.php")" "$stage/logic.php" "$private/.logic-$1"
+          mv -f "$private/.logic-$1" "$private/logic.php"
+          install -m "$(stat -c %a "$crm/client.js")" "$stage/client.js" "$crm/.client-$1"
+          mv -f "$crm/.client-$1" "$crm/client.js"
+          cmp "$stage/logic.php" "$private/logic.php"
+          cmp "$stage/client.js" "$crm/client.js"
+          trap - ERR
+          rm -rf "$stage"
+          echo "Inventory correction code installed"
+          REMOTE
