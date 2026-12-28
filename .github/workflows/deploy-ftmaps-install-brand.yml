@@ -1,0 +1,28 @@
+name: Publish FT Maps installation branding
+on:
+  push:
+    branches: [release/ftmaps-install-brand-20261228]
+    paths:
+      - '.github/workflows/deploy-ftmaps-install-brand.yml'
+      - '.github/scripts/deploy-ftmaps-install-brand.sh'
+permissions:
+  contents: read
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/release/ftmaps-install-brand-20261228'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install SSH dependency
+        run: sudo apt-get update && sudo apt-get install -y sshpass
+      - name: Publish and verify only map installation branding
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+          SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
+        run: bash .github/scripts/deploy-ftmaps-install-brand.sh
