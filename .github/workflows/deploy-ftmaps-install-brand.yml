@@ -1,43 +1,26 @@
-name: Verify FT Maps installation branding
+name: Publish versioned FT Maps install icons
 on:
   push:
     branches: [release/ftmaps-install-brand-20261228]
-    paths: ['.github/workflows/deploy-ftmaps-install-brand.yml']
+    paths: ['.github/workflows/deploy-ftmaps-install-brand.yml', '.github/scripts/deploy-ftmaps-versioned-brand.sh']
 permissions:
   contents: read
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
 jobs:
-  verify:
+  deploy:
+    if: github.ref == 'refs/heads/release/ftmaps-install-brand-20261228'
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v6
-      - name: Verify public map images visually and by dimensions
-        shell: bash
-        run: |
-          set -euo pipefail
-          sudo apt-get update -qq && sudo apt-get install -y python3-pil
-          python3 - <<'PY'
-          import re,base64
-          from pathlib import Path
-          s=Path('.github/scripts/deploy-ftmaps-install-brand.sh').read_text()
-          for size in (192,512):
-              data=re.search("<<'PNG"+str(size)+"'\\n(.*?)\\nPNG"+str(size),s,re.S).group(1)
-              Path(f'/tmp/expected-{size}.png').write_bytes(base64.b64decode(data))
-          PY
-          for size in 192 512; do
-            curl -fsSL --max-time 30 -H 'Cache-Control: no-cache' -D "/tmp/head-$size" "https://faisaltownmaps.com/map/icon$size.png?brand=2026-2&verify=$GITHUB_SHA" -o "/tmp/live-$size.png"
-            file "/tmp/live-$size.png"
-            grep -iE '^(content-type|content-length|cache-control|age|x-cache|cf-cache-status|etag):' "/tmp/head-$size" || true
-            sha256sum "/tmp/expected-$size.png" "/tmp/live-$size.png"
-          done
-          /usr/bin/python3 - <<'PY'
-          from PIL import Image,ImageChops,ImageStat
-          for size in (192,512):
-              a=Image.open(f'/tmp/expected-{size}.png').convert('RGB')
-              b=Image.open(f'/tmp/live-{size}.png').convert('RGB')
-              print(f'{size}: expected {a.size} actual {b.size}')
-              assert a.size==b.size
-              d=ImageChops.difference(a,b)
-              print('mean absolute pixel difference',ImageStat.Stat(d).mean)
-              assert max(ImageStat.Stat(d).mean)<2, 'Logo differs visually'
-          PY
-          curl -fsSL --max-time 30 "https://faisaltownmaps.com/map/app.webmanifest?verify=$GITHUB_SHA" | python3 -c 'import json,sys; m=json.load(sys.stdin); assert m["id"]=="/map/"; assert all("brand=2026-2" in x["src"] for x in m["icons"]); print("Live manifest verified")'
+      - name: Install SSH dependency
+        run: sudo apt-get update -qq && sudo apt-get install -y sshpass
+      - name: Upload and verify fresh map installation icon URLs
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+          SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
+        run: bash .github/scripts/deploy-ftmaps-versioned-brand.sh
