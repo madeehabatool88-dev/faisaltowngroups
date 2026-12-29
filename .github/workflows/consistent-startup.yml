@@ -1,26 +1,32 @@
-name: Finish FTG launch branding
+name: Verify FTG public launch assets
 on:
   push:
     branches: [release/consistent-startup-20261230]
     paths: ['.github/workflows/consistent-startup.yml']
 permissions:
   contents: read
-concurrency:
-  group: production-deployment
-  cancel-in-progress: false
 jobs:
-  deploy:
-    if: github.ref == 'refs/heads/release/consistent-startup-20261230'
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v6
-      - name: Install SSH dependency
-        run: sudo apt-get update -qq && sudo apt-get install -y sshpass
-      - name: FTG launch branding
-        env:
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_PORT: ${{ secrets.SSH_PORT }}
-          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
-          SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
-        run: bash deploy/consistent-startup/ftg.sh
+      - name: Check installed icon and manifest
+        run: |
+          set -euo pipefail
+          cd "$(mktemp -d)"
+          for size in 192 512; do
+            for version in v1 v2; do
+              curl -fsSL --retry 2 --max-time 30 "https://faisaltowngroups.com/crm/brand-$version/$size.png" -o "$version-$size.png"
+              file "$version-$size.png"
+            done
+          done
+          sudo apt-get install -y -qq python3-pil
+          /usr/bin/python3 - <<'PY'
+          from PIL import Image,ImageChops
+          for size in (192,512):
+              a=Image.open(f'v1-{size}.png').convert('RGB')
+              b=Image.open(f'v2-{size}.png').convert('RGB')
+              assert a.size==b.size==(size,size), 'Wrong dimensions'
+              assert ImageChops.difference(a,b).getbbox() is None, 'Icon has different artwork'
+              print(f'{size}px artwork verified')
+          PY
+          curl -fsSL --retry 2 --max-time 30 "https://faisaltowngroups.com/crm/manifest.webmanifest?brand=20261230" | python3 -c "import json,sys; m=json.load(sys.stdin); assert m['start_url']=='/crm/'; assert all('brand-v2' in i['src'] for i in m['icons']); print('Manifest validated')"
