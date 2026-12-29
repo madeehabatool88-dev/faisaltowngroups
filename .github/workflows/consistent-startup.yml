@@ -17,12 +17,18 @@ jobs:
       - uses: actions/checkout@v6
       - name: Install SSH dependency
         run: sudo apt-get update -qq && sudo apt-get install -y sshpass
-      - name: FTG and map launch branding
+      - name: FTG launch branding
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
           SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
           SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
-        run: |
-          bash deploy/consistent-startup/ftg.sh
-          bash deploy/consistent-startup/maps.sh
+        run: bash deploy/consistent-startup/ftg.sh
+      - name: FT Maps launch branding
+        if: always()
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+          SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
+        run: bash deploy/consistent-startup/maps.sh
