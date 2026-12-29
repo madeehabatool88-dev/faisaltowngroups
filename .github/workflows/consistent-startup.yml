@@ -1,0 +1,28 @@
+name: Align FTG and FT Maps launch branding
+on:
+  push:
+    branches: [release/consistent-startup-20261230]
+    paths: ['.github/workflows/consistent-startup.yml']
+permissions:
+  contents: read
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/release/consistent-startup-20261230'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install SSH dependency
+        run: sudo apt-get update -qq && sudo apt-get install -y sshpass
+      - name: FTG and map launch branding
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+          SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
+        run: |
+          bash deploy/consistent-startup/ftg.sh
+          bash deploy/consistent-startup/maps.sh
