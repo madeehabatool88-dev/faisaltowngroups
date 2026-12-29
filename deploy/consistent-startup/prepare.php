@@ -19,8 +19,18 @@ body:has(#app>#startup)>:is(header,nav,#installBar){display:none!important}
 #startup>#waitHelp,#startup>#slowStart{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:14px;right:14px;margin:0}
 @media(max-height:500px){#app>#startup{background-size:106px 106px;background-position:50% 35%}#startup>b{top:calc(35% + 60px)}#startup>#waitHelp,#startup>#slowStart{bottom:8px}}
 CSS;
-$html=str_replace('</head>',"<style id=ftg-brand-consistency>".$css."</style>\n</head>",$html,$count);
-requireThat($count===1,'Head not found.');
+$end=stripos($html,'</head>');
+if($end!==false){
+    $html=substr_replace($html,"<style id=ftg-brand-consistency>".$css."</style>\n",$end,0);
+}else{
+    $end=strripos($html,'</style>');
+    if($end!==false){$html=substr_replace($html,"\n".$css."\n",$end,0);}
+    else{
+        preg_match('/<main\b[^>]*\bid\s*=\s*["\']?app\b/i',$html,$anchor,PREG_OFFSET_CAPTURE);
+        requireThat(isset($anchor[0][1]),'Cannot locate app style insertion point.');
+        $html=substr_replace($html,"<style id=ftg-brand-consistency>".$css."</style>\n",$anchor[0][1],0);
+    }
+}
 if (!preg_match('/id\s*=\s*["\']?startup\b/i',$html)){
     $html=preg_replace('/(<main\b[^>]*\bid\s*=\s*["\']?app["\']?[^>]*>)\s*<\/main>/i','$1<div id="startup" role="status"><b>Opening your workspace…</b></div></main>',$html,1,$initial);
     requireThat($initial===1,'Initial startup markup not recognized.');
