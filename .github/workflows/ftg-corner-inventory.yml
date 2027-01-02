@@ -1,4 +1,4 @@
-name: Inspect authenticated inventory response
+name: Deploy FTG available inventory corner search
 on:
   push:
     branches: [release/ftg-corner-inventory-20270102]
@@ -9,10 +9,12 @@ concurrency:
   group: production-deployment
   cancel-in-progress: false
 jobs:
-  inspect:
+  deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
-      - name: Inspect inventory response structure only
+      - uses: actions/checkout@v4
+      - name: Validate map-derived lookup and patch authenticated inventory only
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
@@ -21,4 +23,72 @@ jobs:
         run: |
           set -euo pipefail
           export SSHPASS="$SSH_PASSWORD"
-          sshpass -e ssh -p "$SSH_PORT" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=25 "$SSH_USERNAME@$SSH_HOST" 'php -r '\''$s=file_get_contents(getenv("HOME")."/domains/faisaltowngroups.com/ftg-private/logic.php");$p=strpos($s,"if(\$action===\x27winwinInventory\x27){");if($p===false)exit(2);echo substr($s,$p,700);'\'''
+          cd deploy/ftg-corner-inventory
+          base64 -d corner-index.json.gz.b64 | gzip -d > ftg-map-corners-20270102.json
+          echo '396156c8d1710b9e6d100d67dd883ec0c02175a4f4ae0e7f5648195c8d3c286c  ftg-map-corners-20270102.json' | sha256sum -c
+          stage=".ftg-corners-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          ssh_cmd=(sshpass -e ssh -p "$SSH_PORT" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=25 "$SSH_USERNAME@$SSH_HOST")
+          tar -czf - prepare.php corner-lookup.php test-lookup.php ftg-map-corners-20270102.json | "${ssh_cmd[@]}" "umask 077; mkdir ~/$stage && tar -xzf - -C ~/$stage"
+          "${ssh_cmd[@]}" "bash -s -- '$stage'" <<'REMOTE'
+          set -euo pipefail
+          umask 077
+          stage="$HOME/$1"
+          target=$(readlink -f "$HOME/domains/faisaltowngroups.com/public_html")
+          case "$target" in /*/faisaltowngroups.com/public_html) ;; *) exit 1 ;; esac
+          crm="$target/crm"
+          private="$(dirname "$target")/ftg-private"
+          test -f "$crm/client.js" && test -f "$private/logic.php" && test -f "$private/winwin-inventory.json"
+          sha256sum "$crm/client.js" "$private/logic.php" > "$stage/source.sha"
+          php -l "$stage/prepare.php"
+          php -l "$stage/corner-lookup.php"
+          php "$stage/test-lookup.php" "$stage/ftg-map-corners-20270102.json"
+          php "$stage/prepare.php" "$private/logic.php" "$crm/client.js" "$stage"
+          php -l "$stage/logic.php"
+          php /dev/stdin "$stage" "$private" <<'PHP'
+          <?php
+          [$script,$stage,$private]=$argv;
+          require $stage.'/corner-lookup.php';
+          $source=json_decode(file_get_contents($private.'/winwin-inventory.json'),true,512,JSON_THROW_ON_ERROR);
+          $rows=[];foreach($source['plots'] as $r)$rows[]=array_intersect_key($r,array_flip(['type','sector','plot','size']));
+          $before=['plots'=>$rows,'asOf'=>$source['asOf']??''];
+          $after=ftgEnrichInventoryCorners($before);
+          if(!$after['cornerLookup']['available']||count($after['plots'])!==count($rows))exit(1);
+          foreach($after['plots'] as $i=>$r){
+            if(isset($r['mapCornerId'])&&!preg_match('/^FT2-[A-Za-z0-9-]+$/D',$r['mapCornerId']))exit(2);
+            unset($r['mapCornerId']);
+            if($r!==$rows[$i])exit(3);
+          }
+          echo "Private inventory compatibility verified; no inventory contents or counts logged.\n";
+          PHP
+          REMOTE
+          "${ssh_cmd[@]}" "cat ~/$stage/client.js" > /tmp/ftg-corners-client.mjs
+          node --check /tmp/ftg-corners-client.mjs
+          node test-ui.cjs /tmp/ftg-corners-client.mjs
+          "${ssh_cmd[@]}" "bash -s -- '$stage'" <<'REMOTE'
+          set -euo pipefail
+          umask 077
+          stage="$HOME/$1"
+          target=$(readlink -f "$HOME/domains/faisaltowngroups.com/public_html")
+          case "$target" in /*/faisaltowngroups.com/public_html) ;; *) exit 1 ;; esac
+          crm="$target/crm"
+          private="$(dirname "$target")/ftg-private"
+          sha256sum -c --status "$stage/source.sha"
+          backup="$private/corner-inventory-backup-$1"
+          mkdir -m 700 "$backup"
+          cp -p "$crm/client.js" "$private/logic.php" "$backup/"
+          for pair in 'corner-lookup.php:ftg-corner-lookup.php' 'ftg-map-corners-20270102.json:ftg-map-corners-20270102.json'; do
+            src="${pair%%:*}"; dest="${pair##*:}"
+            if [ -e "$private/$dest" ]; then cmp "$stage/$src" "$private/$dest"; else install -m 644 "$stage/$src" "$private/$dest"; fi
+          done
+          rollback(){ cp -p "$backup/client.js" "$crm/client.js"; cp -p "$backup/logic.php" "$private/logic.php"; }
+          trap rollback ERR
+          install -m "$(stat -c %a "$private/logic.php")" "$stage/logic.php" "$private/.logic-$1"
+          mv -f "$private/.logic-$1" "$private/logic.php"
+          install -m "$(stat -c %a "$crm/client.js")" "$stage/client.js" "$crm/.client-$1"
+          mv -f "$crm/.client-$1" "$crm/client.js"
+          cmp "$stage/logic.php" "$private/logic.php"
+          cmp "$stage/client.js" "$crm/client.js"
+          trap - ERR
+          rm -rf "$stage"
+          echo 'Inventory corner filter deployed. Customer and inventory sources untouched.'
+          REMOTE
