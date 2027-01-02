@@ -1,4 +1,4 @@
-name: Inspect inventory interface for corner filter
+name: Inspect authenticated inventory response
 on:
   push:
     branches: [release/ftg-corner-inventory-20270102]
@@ -12,7 +12,7 @@ jobs:
   inspect:
     runs-on: ubuntu-latest
     steps:
-      - name: Inspect public inventory UI code only
+      - name: Inspect inventory response structure only
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
@@ -21,18 +21,4 @@ jobs:
         run: |
           set -euo pipefail
           export SSHPASS="$SSH_PASSWORD"
-          sshpass -e ssh -p "$SSH_PORT" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=25 "$SSH_USERNAME@$SSH_HOST" 'test -f "$HOME/domains/faisaltowngroups.com/public_html/crm/client.js" && cat "$HOME/domains/faisaltowngroups.com/public_html/crm/client.js"' > /tmp/client.mjs
-          python3 - <<'PY'
-          from pathlib import Path
-          s=Path('/tmp/client.mjs').read_text()
-          a=s.index('function inventoryMapLink(')
-          b=s.index('function inventoryView(',a)
-          print(s[a:b])
-          # Print only the inventory display and filters; no private inventory or customer data.
-          for name in ['inventoryView','loadInventory','inventoryResults','showInventory','renderInventory','filterInventory']:
-              import re
-              m=re.search(r'(?:async )?function '+name+r'\s*\(',s)
-              if not m: continue
-              end=re.search(r'\n(?:async )?function [A-Za-z0-9_$]+\s*\(',s[m.end():])
-              print(s[m.start():m.end()+end.start() if end else m.start()+3500][:10000])
-          PY
+          sshpass -e ssh -p "$SSH_PORT" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=25 "$SSH_USERNAME@$SSH_HOST" 'php -r '\''$s=file_get_contents(getenv("HOME")."/domains/faisaltowngroups.com/ftg-private/logic.php");$p=strpos($s,"if(\$action===\x27winwinInventory\x27){");if($p===false)exit(2);echo substr($s,$p,700);'\'''
